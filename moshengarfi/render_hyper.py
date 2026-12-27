@@ -32,15 +32,21 @@ _HF_JSON = {
 }
 
 
-def ensure_hyperframes(echo=print) -> Path:
-    """مسیر اجرایی hyperframes را برمی‌گرداند؛ در صورت نیاز آن را محلی نصب می‌کند."""
+def hf_command(echo=print) -> list[str]:
+    """آرگومان‌های اجرای CLI hyperframes؛ سازگار با ویندوز.
+
+    npm در ویندوز کنار اسکریپت شِ بدون پسوند، «hyperframes.cmd» هم می‌سازد و
+    اجرای مستقیم اسکریپت شِ با CreateProcess ممکن نیست (WinError 193). به همین
+    دلیل فایل JS اصلی را از package.json خوانده و با node اجرا می‌کنیم؛ اگر
+    مقدور نبود، ‏.cmd و در نهایت خود مسیر برگردانده می‌شود.
+    """
     override = hf_bin_override()
     if override is not None:
-        if override.is_file():
-            return override
-        raise HyperframesError(
-            f"متغیر محیطی MOSHENGARFI_HF_BIN به فایل موجود اشاره نمی‌کند: {override}"
-        )
+        if not override.is_file():
+            raise HyperframesError(
+                f"متغیر محیطی MOSHENGARFI_HF_BIN به فایل موجود اشاره نمی‌کند: {override}"
+            )
+        return [str(override)]
 
     root = home_dir() / "hf-node"
     bin_path = root / "node_modules" / ".bin" / "hyperframes"
@@ -58,7 +64,7 @@ def ensure_hyperframes(echo=print) -> Path:
             )
         proc = subprocess.run(
             [npm, "install", "--no-fund", "--no-audit", f"hyperframes@{HYPERFRAMES_VERSION}"],
-            cwd=root, capture_output=True, text=True,
+            cwd=root, capture_output=True, text=True, errors="replace",
         )
         if proc.returncode != 0:
             raise HyperframesError(
@@ -66,7 +72,30 @@ def ensure_hyperframes(echo=print) -> Path:
             )
     if not bin_path.exists():
         raise HyperframesError(f"پس از نصب، hyperframes در {bin_path} یافت نشد.")
-    return bin_path
+
+    if os.name != "nt":
+        return [str(bin_path)]
+
+    # ویندوز: اسکریپت بدون پسوندِ .bin با CreateProcess اجرا نمی‌شود (WinError 193)
+    pkg_dir = root / "node_modules" / "hyperframes"
+    try:
+        bin_field = json.loads((pkg_dir / "package.json").read_text(encoding="utf-8")).get("bin")
+        entry = bin_field.get("hyperframes") if isinstance(bin_field, dict) else bin_field
+        node = which("node")
+        if entry and node and (pkg_dir / entry).is_file():
+            return [node, str(pkg_dir / entry)]
+    except (OSError, ValueError):
+        pass
+    cmd_wrapper = bin_path.with_name(bin_path.name + ".cmd")
+    if cmd_wrapper.is_file():
+        return [str(cmd_wrapper)]
+    return [str(bin_path)]
+
+
+def ensure_hyperframes(echo=print) -> Path:
+    """مسیر اجرایی hyperframes را برمی‌گرداند؛ در صورت نیاز آن را محلی نصب می‌کند."""
+    cmd = hf_command(echo)
+    return Path(cmd[0] if len(cmd) == 1 else cmd[1])
 
 
 def stage_scene_dir(html: str, cid: str, work_dir: Path) -> Path:
@@ -99,7 +128,6 @@ def render_scene(
     timeout: int = 900,
 ) -> Path:
     """رندر یک صحنه با CLI رسمی HyperFrames و بازگرداندن مسیر MP4."""
-    hf = ensure_hyperframes(echo)
     d = stage_scene_dir(html, cid, work_dir)
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
 
@@ -107,7 +135,7 @@ def render_scene(
     env.setdefault("PUPPETEER_CACHE_DIR", str(home_dir() / "puppeteer"))
 
     cmd = [
-        str(hf), "render", ".",
+        *hf_command(echo), "render", ".",
         "-o", str(out_mp4.resolve()),
         "--fps", str(fps),
         "--quality", quality,
@@ -116,7 +144,8 @@ def render_scene(
     ]
     try:
         proc = subprocess.run(
-            cmd, cwd=d, capture_output=True, text=True, timeout=timeout, env=env
+            cmd, cwd=d, capture_output=True, text=True, errors="replace",
+            timeout=timeout, env=env,
         )
     except subprocess.TimeoutExpired as exc:
         raise HyperframesError(f"رندر {cid} از مهلت {timeout} ثانیه گذشت.") from exc
