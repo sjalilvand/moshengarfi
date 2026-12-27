@@ -118,8 +118,10 @@ def init(path: str) -> None:
               help="مدل Whisper: tiny|base|small|medium|large|turbo")
 @click.option("--language", "whisper_language", default="fa", help="زبان گفتار")
 @click.option("--keep-temp", is_flag=True, help="نگه‌داشتن فایل‌های میانی")
+@click.option("--reuse-scenes", is_flag=True,
+              help="استفاده‌ی مجدد از صحنه‌های رندرشده‌ی قبلی (اگر مدت‌شان یکسان باشد)")
 def render(storyboard: str, out, engine, quality, crf, workers,
-           sub_source, whisper_model, whisper_language, keep_temp) -> None:  # noqa: ANN001
+           sub_source, whisper_model, whisper_language, keep_temp, reuse_scenes) -> None:  # noqa: ANN001
     """رندر کامل ویدیو از فایل استوری‌بورد."""
     from .pipeline import Renderer  # ایمپورت دیرهنگام برای سرعت CLI
 
@@ -127,7 +129,8 @@ def render(storyboard: str, out, engine, quality, crf, workers,
         result = Renderer(
             storyboard, out_path=out, engine=engine, quality=quality, crf=crf,
             workers=workers, sub_source=sub_source, whisper_model=whisper_model,
-            whisper_language=whisper_language, keep_temp=keep_temp, echo=click.echo,
+            whisper_language=whisper_language, keep_temp=keep_temp,
+            reuse_scenes=reuse_scenes, echo=click.echo,
         ).render()
     except Exception as exc:  # noqa: BLE001
         raise click.ClickException(str(exc)) from exc

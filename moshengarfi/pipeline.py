@@ -37,6 +37,7 @@ class Renderer:
         whisper_download_root: str | None = None,
         no_subs: bool = False,
         keep_temp: bool = False,
+        reuse_scenes: bool = False,
         echo=print,  # noqa: ANN001
     ):
         self.sb = storyboard if isinstance(storyboard, Storyboard) else Storyboard.load(storyboard)
@@ -51,6 +52,7 @@ class Renderer:
         self.whisper_download_root = whisper_download_root
         self.no_subs = no_subs
         self.keep_temp = keep_temp
+        self.reuse_scenes = reuse_scenes
         self.echo = echo
         self._vo_files: list[Path] | None = None
 
@@ -117,7 +119,8 @@ class Renderer:
             return [], None
 
         srt_path = self.out_path.with_suffix(".srt")
-        subs_mod.write_srt(cues, srt_path)
+        max_line = max(10, round(sb.width * 30 / 1080))
+        subs_mod.write_srt(cues, srt_path, max_line=max_line)
         echo(f"فایل SRT: {srt_path}")
 
         ass_path = work_dir / "subs.ass"
@@ -151,8 +154,16 @@ class Renderer:
         engine = self._resolve_engine()
         scene_files: list[Path] = []
         for sc, html in zip(sb.scenes, htmls):
-            echo(f"۲/۵ رندر صحنه {sc.index}/{len(sb.scenes)} ({sc.type}) با موتور {engine}…")
             target = work_dir / f"scene_{sc.index:02d}.mp4"
+            if self.reuse_scenes and target.exists():
+                try:
+                    if abs(ff.duration_of(target) - sc.duration) < 0.4:
+                        echo(f"۲/۵ صحنه {sc.index}/{len(sb.scenes)} از رندر قبلی استفاده می‌شود ({sc.type})…")
+                        scene_files.append(target)
+                        continue
+                except Exception:  # noqa: BLE001
+                    pass  # فایل خراب است → رندر دوباره
+            echo(f"۲/۵ رندر صحنه {sc.index}/{len(sb.scenes)} ({sc.type}) با موتور {engine}…")
             if engine == "hyperframes":
                 render_hyper.render_scene(
                     html, f"scene_{sc.index:02d}", target, sb.fps,

@@ -181,17 +181,20 @@ def _split_text_into_cues(text: str, win_start: float, win_end: float, max_chars
 
 
 def _wrap_two_lines(text: str, max_line: int = 30) -> str:
-    """شکستن متن به حداکثر دو خط متوازن (سازگار با RTL)."""
+    """شکستن متن به حداکثر دو خط با حداقل‌کردن طول خطِ بلندتر (سازگار با RTL).
+
+    اگر متن از دو خط هم بلندتر شود، بهترین شکست ممکن برگردانده می‌شود
+    (پخش‌کننده‌ها خودشان می‌شکنند).
+    """
     if len(text) <= max_line:
         return text
     words = text.split()
     best: tuple[int, str] | None = None
     for i in range(1, len(words)):
         l1, l2 = " ".join(words[:i]), " ".join(words[i:])
-        if len(l1) <= max_line and len(l2) <= max_line:
-            diff = abs(len(l1) - len(l2))
-            if best is None or diff < best[0]:
-                best = (diff, l1 + "\n" + l2)
+        m = max(len(l1), len(l2))
+        if best is None or m < best[0]:
+            best = (m, l1 + "\n" + l2)
     return best[1] if best else text
 
 
@@ -203,10 +206,11 @@ def _srt_time(t: float) -> str:
     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
 
-def write_srt(cues: list[Cue], path: Path) -> Path:
+def write_srt(cues: list[Cue], path: Path, max_line: int = 30) -> Path:
     blocks = []
     for i, c in enumerate(cues, start=1):
-        blocks.append(f"{i}\n{_srt_time(c.start)} --> {_srt_time(c.end)}\n{_wrap_two_lines(c.text)}\n")
+        blocks.append(f"{i}\n{_srt_time(c.start)} --> {_srt_time(c.end)}\n"
+                      f"{_wrap_two_lines(c.text, max_line)}\n")
     path.write_text("\n".join(blocks), encoding="utf-8")
     return path
 
@@ -231,13 +235,21 @@ def build_ass(
     width: int = 1080,
     height: int = 1920,
     font: str = SUBTITLE_FONT_FAMILY,
-    font_size: int = 60,
+    font_size: int | None = None,
     primary: str = "#FFFFFF",
     outline: str = "#0B1220",
-    margin_v: int = 330,
+    margin_v: int | None = None,
     bold: bool = True,
 ) -> Path:
-    """ساخت فایل ASS با استایل فارسی (فونت Vazirmatn، چیدمان پایین‌وسط 9:16)."""
+    """ساخت فایل ASS با استایل فارسی (فونت Vazirmatn، چیدمان پایین‌وسط 9:16).
+
+    اگر اندازه‌ها داده نشوند، نسبت به ارتفاع/عرض بوم مقیاس می‌شوند
+    (مقدار پیش‌فرض برای 1080×1920: فونت 60، حاشیه‌ی پایین 330).
+    """
+    font_size = font_size or max(18, round(height * 60 / 1920))
+    margin_v = margin_v if margin_v is not None else round(height * 330 / 1920)
+    max_line = max(10, round(width * 30 / 1080))
+
     header = (
         "[Script Info]\n"
         "ScriptType: v4.00+\n"
@@ -257,7 +269,7 @@ def build_ass(
     )
     lines = [header]
     for c in cues:
-        text = _wrap_two_lines(c.text).replace("\n", "\\N")
+        text = _wrap_two_lines(c.text, max_line).replace("\n", "\\N")
         lines.append(f"Dialogue: 0,{_ass_time(c.start)},{_ass_time(c.end)},Default,,0,0,0,,{text}\n")
     path.write_text("".join(lines), encoding="utf-8")
     return path

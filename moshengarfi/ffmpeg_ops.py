@@ -161,11 +161,13 @@ def build_final(
         )
 
     if vo_mode is not None and has_music:
+        # [vo] دوبار لازم است (سایدچین + میکس) → با asplit دوقلو می‌شود
+        apart.append("[vo]asplit=2[vo1][vo2]")
         if ducking:
-            apart.append("[mus][vo]sidechaincompress=threshold=0.05:ratio=6:attack=180:release=800[musd]")
-            apart.append("[vo][musd]amix=inputs=2:duration=first:normalize=0[mix]")
+            apart.append("[mus][vo1]sidechaincompress=threshold=0.05:ratio=6:attack=180:release=800[musd]")
+            apart.append("[vo2][musd]amix=inputs=2:duration=first:normalize=0[mix]")
         else:
-            apart.append("[vo][mus]amix=inputs=2:duration=first:normalize=0[mix]")
+            apart.append("[vo2][mus]amix=inputs=2:duration=first:normalize=0[mix]")
         apart.append(
             f"[mix]loudnorm=I={_fmt(ln['i'])}:TP={_fmt(ln['tp'])}:LRA={_fmt(ln['lra'])},"
             "aresample=48000[aout]"
