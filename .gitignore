@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/
+
+# خروجی‌های تولیدی (کامیت نمی‌شوند)
+demo/output/
+renders/
+tmp_render/
+*.render.mp4
+
+# کش موتور رندر
+.hf/
+.hf-cache/
+node_modules/
+
+.puppeteer-cache/
+.npm-cache/
+.whisper-cache/
+
+.DS_Store
+Thumbs.db

@@ -1,0 +1,11 @@
+# وابستگی‌های اصلی (همیشه لازم)
+click>=8.1
+PyYAML>=6.0
+Jinja2>=3.1
+arabic-reshaper>=3.0
+python-bidi>=0.4.2
+
+# برای زیرنویس خودکار با Whisper (اختیاری — یا: pip install -e ".[asr]")
+# pip install openai-whisper
+# (نیازمند FFmpeg روی PATH و PyTorch است؛ برای CPU:
+#  pip install torch --index-url https://download.pytorch.org/whl/cpu)
