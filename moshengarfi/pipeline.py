@@ -13,7 +13,7 @@ import shutil
 from pathlib import Path
 
 from . import ffmpeg_ops as ff
-from . import render_builtin, render_hyper
+from . import render_hyper
 from . import subs as subs_mod
 from .config import fonts_dir
 from .scenes import build_all
@@ -170,6 +170,7 @@ class Renderer:
                     work_dir, quality=self.quality, workers=self.workers, echo=echo,
                 )
             else:
+                from . import render_builtin  # ایمپورت دیرهنگام: Pillow فقط برای موتور داخلی
                 render_builtin.render_scene_video(sb, sc, target, work_dir, echo=echo)
             scene_files.append(target)
 

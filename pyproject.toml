@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,13 +7,13 @@ name = "moshengarfi"
 version = "0.1.0"
 description = "تولید ویدیوی موشن‌گرافیک عمودی 1080×1920 از استوری‌بورد YAML — HyperFrames + FFmpeg + Whisper"
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "sjalilvand" }]
 requires-python = ">=3.10"
 keywords = ["motion-graphics", "video", "hyperframes", "ffmpeg", "whisper", "persian", "subtitles"]
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Topic :: Multimedia :: Video",
 ]
@@ -23,6 +23,7 @@ dependencies = [
     "Jinja2>=3.1",
     "arabic-reshaper>=3.0",
     "python-bidi>=0.4.2",
+    "pillow>=10.0",
 ]
 
 [project.optional-dependencies]

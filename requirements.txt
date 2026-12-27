@@ -4,6 +4,7 @@ PyYAML>=6.0
 Jinja2>=3.1
 arabic-reshaper>=3.0
 python-bidi>=0.4.2
+pillow>=10.0
 
 # برای زیرنویس خودکار با Whisper (اختیاری — یا: pip install -e ".[asr]")
 # pip install openai-whisper
