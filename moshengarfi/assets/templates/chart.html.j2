@@ -1,0 +1,47 @@
+{% extends "base.html.j2" %}
+{% block content %}
+<style>
+.sc-chart{position:absolute;inset:0;display:flex;flex-direction:column;
+  justify-content:center;gap:46px;padding:0 110px;}
+.chead{font-size:72px;font-weight:800;color:var(--ink);text-align:center;margin-bottom:20px;}
+.crow{width:100%;}
+.clabel{font-size:40px;color:var(--muted);margin-bottom:16px;}
+.ctrack{position:relative;height:66px;background:rgba(148,163,184,.12);border-radius:20px;overflow:hidden;}
+.cfill{position:absolute;top:0;bottom:0;right:0;width:100%;background:#3E5474;border-radius:20px;}
+.crow.hot .cfill{background:var(--accent);}
+.cval{font-size:38px;color:var(--ink);margin-top:16px;font-weight:700;}
+</style>
+<div class="sc-chart">
+  <div class="chead" id="chead">{{ heading }}</div>
+{% for row in rows %}
+  <div class="crow{% if row.highlight %} hot{% endif %}" id="crow{{ loop.index }}">
+    <div class="clabel">{{ row.label }}</div>
+    <div class="ctrack"><div class="cfill" id="cfill{{ loop.index }}"></div></div>
+    <div class="cval" id="cval{{ loop.index }}">{{ row.value_text }}</div>
+  </div>
+{% endfor %}
+</div>
+{% endblock %}
+{% block js %}
+const fractions = {{ fractions | tojson }};
+const values = {{ values | tojson }};
+const units = {{ units | tojson }};
+const faDigits = "۰۱۲۳۴۵۶۷۸۹";
+const faNum = function (n) { return String(n).replace(/[0-9]/g, function (d) { return faDigits[+d]; }); };
+const grow = function (i) { return Math.max(0.9, {{ duration }} - 1.7 - i * 0.35); };
+
+tl.from("#chead", { y: 55, opacity: 0, duration: 0.7, ease: "power3.out" }, 0.25);
+document.querySelectorAll(".crow").forEach(function (row, i) {
+  tl.from(row, { y: 60, opacity: 0, duration: 0.5, ease: "power3.out" }, 0.45 + i * 0.35);
+  tl.fromTo("#cfill" + (i + 1), { scaleX: 0, transformOrigin: "right center" },
+    { scaleX: fractions[i], duration: grow(i), ease: "power2.out" }, 0.85 + i * 0.35);
+  const counter = { v: 0 };
+  tl.to(counter, {
+    v: values[i], duration: grow(i), ease: "power2.out",
+    onUpdate: function () {
+      const el = document.getElementById("cval" + (i + 1));
+      if (el) el.textContent = faNum(Math.round(counter.v)) + (units[i] ? " " + units[i] : "");
+    }
+  }, 0.85 + i * 0.35);
+});
+{% endblock %}

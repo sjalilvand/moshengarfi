@@ -1,0 +1,24 @@
+{% extends "base.html.j2" %}
+{% block content %}
+<style>
+.sc-title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:44px;padding:0 110px;text-align:center;}
+.sc-title .headline{font-size:104px;}
+.underline{width:300px;height:10px;border-radius:6px;background:var(--accent);}
+.sc-title .sub{font-size:44px;color:var(--muted);line-height:1.8;}
+</style>
+<div class="sc-title">
+  <div class="badge" id="badge">{{ badge }}</div>
+  <h1 class="headline" id="headline">{{ title }}</h1>
+  <div class="underline" id="underline"></div>
+  <p class="sub" id="sub">{{ subtitle }}</p>
+</div>
+{% endblock %}
+{% block js %}
+splitWords("#headline");
+tl.from("#badge", { y: 40, opacity: 0, scale: 0.85, duration: 0.7, ease: "back.out(1.8)" }, 0.2);
+tl.from("#headline .w", { y: 90, opacity: 0, duration: 0.8, ease: "power4.out", stagger: 0.13 }, 0.55);
+tl.fromTo("#underline", { scaleX: 0, transformOrigin: "right center" },
+  { scaleX: 1, duration: 0.9, ease: "power3.inOut" }, 1.25);
+tl.from("#sub", { y: 40, opacity: 0, duration: 0.8, ease: "power3.out" }, 1.55);
+{% endblock %}

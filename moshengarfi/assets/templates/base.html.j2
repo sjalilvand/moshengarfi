@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width={{ w }}, height={{ h }}"/>
+<script src="gsap.min.js"></script>
+<style>
+@font-face{font-family:'Vazirmatn';src:url('fonts/Vazirmatn-Regular.ttf') format('truetype');font-weight:400;font-style:normal;}
+@font-face{font-family:'Vazirmatn';src:url('fonts/Vazirmatn-Medium.ttf') format('truetype');font-weight:500;font-style:normal;}
+@font-face{font-family:'Vazirmatn';src:url('fonts/Vazirmatn-Bold.ttf') format('truetype');font-weight:700;font-style:normal;}
+@font-face{font-family:'Vazirmatn';src:url('fonts/Vazirmatn-ExtraBold.ttf') format('truetype');font-weight:800;font-style:normal;}
+:root{
+  --bg:{{ theme.bg }};
+  --ink:{{ theme.text }};
+  --accent:{{ theme.accent }};
+  --muted:{{ theme.muted }};
+  --card:{{ theme.card }};
+  --accent-soft:{{ theme.accent_soft }};
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:{{ w }}px;height:{{ h }}px;overflow:hidden;background:var(--bg);
+  font-family:'Vazirmatn',sans-serif;direction:rtl;}
+#root{position:relative;width:{{ w }}px;height:{{ h }}px;overflow:hidden;}
+.clip{position:absolute;inset:0;}
+.shape{position:absolute;border-radius:50%;}
+.shape.sq{border-radius:32px;}
+.w{display:inline-block;}
+.headline{font-weight:800;color:var(--ink);line-height:1.35;}
+.badge{display:inline-flex;align-items:center;background:var(--accent-soft);color:var(--accent);
+  border:2px solid var(--accent);border-radius:999px;padding:16px 40px;font-size:34px;font-weight:700;}
+.footer{position:absolute;inset:auto 0 0 0;height:220px;display:flex;flex-direction:column;
+  align-items:center;justify-content:flex-end;gap:26px;padding-bottom:56px;}
+.brand{font-size:30px;font-weight:500;color:var(--muted);}
+.dots{display:flex;gap:14px;}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--muted);opacity:.3;}
+.dot.on{background:var(--accent);opacity:1;}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="{{ cid }}" data-start="0" data-duration="{{ duration }}"
+     data-width="{{ w }}" data-height="{{ h }}">
+
+  <div class="clip" data-start="0" data-duration="{{ duration }}" data-track-index="0">
+    <div class="shape" id="sh1" style="width:640px;height:640px;background:var(--accent-soft);top:-190px;left:-170px;"></div>
+    <div class="shape sq" id="sh2" style="width:430px;height:430px;background:var(--card);bottom:360px;right:-150px;"></div>
+    <div class="shape" id="sh3" style="width:250px;height:250px;background:var(--accent-soft);bottom:560px;left:110px;opacity:.75;"></div>
+    <div class="shape sq" id="sh4" style="width:170px;height:170px;background:var(--accent-soft);top:430px;right:130px;"></div>
+  </div>
+
+  <div class="clip" data-start="0" data-duration="{{ duration }}" data-track-index="1">
+{% block content %}{% endblock %}
+  </div>
+
+  <div class="clip" data-start="0" data-duration="{{ duration }}" data-track-index="2">
+    <div class="footer">
+      <div class="dots">{% for i in range(scene_count) %}<div class="dot{% if i == scene_index %} on{% endif %}"></div>{% endfor %}</div>
+      <div class="brand">موشن‌گرفی · از متن تا ویدیو</div>
+    </div>
+  </div>
+
+</div>
+<script>
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true });
+
+function splitWords(sel) {
+  document.querySelectorAll(sel).forEach(function (el) {
+    var words = el.textContent.trim().split(/\s+/);
+    el.innerHTML = words.map(function (wd) { return '<span class="w">' + wd + '</span>'; }).join(' ');
+  });
+}
+
+/* حرکت آهسته‌ی اشکال پس‌زمینه (مینیمال تخت) */
+tl.to("#sh1", { x: 90, y: 70, duration: {{ duration }}, ease: "sine.inOut" }, 0);
+tl.to("#sh2", { y: -110, rotate: 16, duration: {{ duration }}, ease: "sine.inOut" }, 0);
+tl.to("#sh3", { x: -70, y: 60, duration: {{ duration }}, ease: "sine.inOut" }, 0);
+tl.to("#sh4", { y: 90, rotate: -12, duration: {{ duration }}, ease: "sine.inOut" }, 0);
+
+{% block js %}{% endblock %}
+
+window.__timelines["{{ cid }}"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{% extends "base.html.j2" %}
+{% block content %}
+<style>
+.sc-features{position:absolute;inset:0;display:flex;flex-direction:column;
+  justify-content:center;gap:34px;padding:0 110px;}
+.fhead{font-size:72px;font-weight:800;color:var(--ink);text-align:center;margin-bottom:26px;}
+.feat{display:flex;align-items:center;gap:34px;background:var(--card);
+  border:2px solid rgba(148,163,184,.14);border-radius:30px;padding:34px 40px;}
+.fico{min-width:86px;height:86px;border-radius:26px;background:var(--accent);color:#052E26;
+  display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;}
+.ftitle{font-size:46px;font-weight:700;color:var(--ink);}
+.fdesc{font-size:33px;color:var(--muted);line-height:1.7;margin-top:8px;}
+</style>
+<div class="sc-features">
+  <div class="fhead" id="fhead">{{ heading }}</div>
+{% for item in items %}
+  <div class="feat" id="feat{{ loop.index }}">
+    <div class="fico">{{ item.icon }}</div>
+    <div>
+      <div class="ftitle">{{ item.title }}</div>
+      <div class="fdesc">{{ item.desc }}</div>
+    </div>
+  </div>
+{% endfor %}
+</div>
+{% endblock %}
+{% block js %}
+tl.from("#fhead", { y: 55, opacity: 0, duration: 0.7, ease: "power3.out" }, 0.25);
+{% for item in items %}
+tl.from("#feat{{ loop.index }}", { y: 65, opacity: 0, x: 45, duration: 0.6, ease: "power3.out" },
+  {{ 0.9 + (loop.index - 1) * 0.85 }});
+{% endfor %}
+{% endblock %}

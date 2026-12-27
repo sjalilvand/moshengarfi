@@ -1,0 +1,21 @@
+{% extends "base.html.j2" %}
+{% block content %}
+<style>
+.sc-kinetic{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:56px;padding:0 90px;}
+.kline{font-size:92px;font-weight:800;color:var(--ink);text-align:center;line-height:1.45;}
+.kline.accent{color:var(--accent);}
+</style>
+<div class="sc-kinetic">
+{% for line in lines %}
+  <div class="kline{% if loop.last and emphasize_last %} accent{% endif %}" id="kline{{ loop.index }}">{{ line }}</div>
+{% endfor %}
+</div>
+{% endblock %}
+{% block js %}
+{% for line in lines %}
+splitWords("#kline{{ loop.index }}");
+tl.from("#kline{{ loop.index }} .w", { y: 80, opacity: 0, scale: 0.92, duration: 0.6,
+  ease: "power4.out", stagger: 0.15 }, {{ 0.35 + (loop.index - 1) * 1.15 }});
+{% endfor %}
+{% endblock %}
