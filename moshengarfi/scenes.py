@@ -123,9 +123,53 @@ _FONT_TPL = ("@font-face{{font-family:'Vazirmatn';"
              "src:url('fonts/Vazirmatn-{name}.ttf') format('truetype');"
              "font-weight:{weight};font-style:normal;}}")
 
+# خانواده‌های عمومی/سیستمی که نباید به فونت پروژه نگاشت شوند
+_GENERIC_FAMILIES = {
+    "serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui",
+    "ui-serif", "ui-sans-serif", "ui-monospace", "ui-rounded", "inherit",
+    "initial", "unset", "math", "emoji", "fangsong",
+}
+
+_RE_PERSIAN = re.compile(r"[\u0600-\u06FF]")
+
 
 def _vazir_font_faces() -> str:
     return "".join(_FONT_TPL.format(name=n, weight=w) for n, w in _VAZIR_WEIGHTS)
+
+
+def _missing_font_faces(src: str) -> str:
+    """نگاشت خودکار فونت‌های موجودنبود به Vazirmatn برای صفحات فارسی.
+
+    صفحه‌ی کاربر معمولاً به فونت‌هایی مثل Tahoma یا فونت دلخواه اشاره می‌کند
+    که در محیط رندر وجود ندارند. اگر متن فارسی داشت، هر خانواده‌ای که هم در
+    @font-face خودِ صفحه تعریف نشده و هم عمومی نیست، با چهار وزن Vazirmatn
+    alias می‌شود تا متن فارسی همیشه درست و خوانا رندر شود.
+    """
+    if not _RE_PERSIAN.search(src):
+        return ""
+    declared: set[str] = set()
+    for block in re.findall(r"@font-face\s*\{[^}]*\}", src, re.I):
+        m = re.search(r"font-family\s*:\s*['\"]?([^'\";}]+)", block, re.I)
+        if m:
+            declared.add(m.group(1).strip().strip("'\"").lower())
+    names: set[str] = set()
+    for m in re.finditer(r"font-family\s*:\s*([^;}]+)", src, re.I):
+        for part in m.group(1).split(","):
+            n = part.strip().strip("'\"").lower()
+            if not n or n in _GENERIC_FAMILIES or n in declared:
+                continue
+            if n.startswith(("var(", "-apple-", "x-apple")):
+                continue
+            names.add(n)
+    out = []
+    for n in sorted(names):
+        out.append("".join(
+            f"@font-face{{font-family:'{n}';"
+            f"src:url('fonts/Vazirmatn-{name}.ttf') format('truetype');"
+            f"font-weight:{weight};font-style:normal;}}"
+            for name, weight in _VAZIR_WEIGHTS
+        ))
+    return "".join(out)
 
 
 def _extract_page(src: str) -> tuple[str, str]:
@@ -172,6 +216,7 @@ def build_html_scene(sb: Storyboard, scene: Scene) -> str:
 
     base_css = (
         _vazir_font_faces()
+        + _missing_font_faces(src)
         + ":root{--bg:" + t["bg"] + ";--ink:" + t["text"] + ";--accent:" + t["accent"]
         + ";--muted:" + t["muted"] + ";--card:" + t["card"]
         + ";--accent-soft:" + t["accent_soft"] + ";}"

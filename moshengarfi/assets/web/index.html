@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>استودیوی موشن‌گرفی</title>
+<style>
+@font-face{font-family:'Vazirmatn';src:url('/font/Vazirmatn-Regular.ttf') format('truetype');font-weight:400;font-style:normal;}
+@font-face{font-family:'Vazirmatn';src:url('/font/Vazirmatn-Medium.ttf') format('truetype');font-weight:500;font-style:normal;}
+@font-face{font-family:'Vazirmatn';src:url('/font/Vazirmatn-Bold.ttf') format('truetype');font-weight:700;font-style:normal;}
+@font-face{font-family:'Vazirmatn';src:url('/font/Vazirmatn-ExtraBold.ttf') format('truetype');font-weight:800;font-style:normal;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{font-family:'Vazirmatn',Tahoma,sans-serif;}
+body{
+  background:linear-gradient(160deg,#0B1220 0%,#10263B 55%,#12312F 100%);
+  color:#F8FAFC;min-height:100vh;padding:24px 16px 80px;
+}
+.wrap{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:18px;}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.brand{display:flex;align-items:center;gap:14px;}
+.logo{width:52px;height:52px;border-radius:14px;background:#2DD4BF;color:#0B1220;
+  display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;}
+h1{font-size:clamp(1.25rem,3.5vw,1.7rem);font-weight:800;}
+.sub{color:#94A3B8;font-size:.85rem;}
+.badge{background:rgba(45,212,191,.12);border:1px solid #2DD4BF;color:#2DD4BF;
+  border-radius:999px;padding:6px 16px;font-size:.8rem;font-weight:700;white-space:nowrap;}
+section{background:rgba(19,28,46,.85);border:1px solid #22314a;border-radius:20px;padding:18px 20px;}
+h2{font-size:clamp(1rem,2.6vw,1.15rem);font-weight:800;color:#2DD4BF;margin-bottom:12px;
+  display:flex;align-items:center;gap:10px;}
+h2 .n{background:#2DD4BF;color:#0B1220;width:26px;height:26px;border-radius:8px;
+  display:inline-flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+label{display:block;font-size:.78rem;color:#94A3B8;margin-bottom:5px;}
+input[type=text],input[type=number],select,textarea{
+  width:100%;background:#0B1220;border:1px solid #2a3a55;border-radius:10px;
+  color:#F8FAFC;padding:10px 12px;font:inherit;font-size:.9rem;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#2DD4BF;}
+input[type=color]{width:100%;height:38px;background:#0B1220;border:1px solid #2a3a55;
+  border-radius:10px;padding:2px;cursor:pointer;}
+textarea{resize:vertical;min-height:52px;line-height:1.9;}
+.hint{font-size:.75rem;color:#64748B;margin-top:5px;line-height:1.8;}
+/* ---- دراپ‌زون ---- */
+#drop{border:2px dashed #2DD4BF;border-radius:16px;background:rgba(45,212,191,.06);
+  padding:26px 16px;text-align:center;cursor:pointer;transition:.2s;}
+#drop.over{background:rgba(45,212,191,.18);transform:scale(1.01);}
+#drop b{color:#2DD4BF;font-size:1rem;}
+#drop p{color:#94A3B8;font-size:.8rem;margin-top:8px;line-height:1.9;}
+/* ---- چیپ‌ها و دکمه‌ها ---- */
+.btn{border:none;border-radius:10px;padding:10px 18px;font:inherit;font-size:.88rem;
+  font-weight:700;cursor:pointer;background:#22314a;color:#F8FAFC;transition:.15s;}
+.btn:hover{background:#2d4066;}
+.btn.acc{background:#2DD4BF;color:#0B1220;}
+.btn.acc:hover{background:#3fe6d1;}
+.btn.danger{background:transparent;color:#f87171;border:1px solid #f87171;}
+.btn.sm{padding:6px 12px;font-size:.78rem;}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+.addbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.chip{display:flex;align-items:center;gap:8px;background:#0B1220;border:1px solid #2a3a55;
+  border-radius:999px;padding:8px 14px;font-size:.82rem;}
+.chip b{color:#2DD4BF;font-weight:700;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.chip select{width:auto;padding:4px 8px;font-size:.78rem;border-radius:999px;}
+/* ---- کارت صحنه ---- */
+.scene{background:#0f1930;border:1px solid #22314a;border-radius:16px;padding:14px 16px;margin-bottom:12px;}
+.scene-h{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;}
+.scene-h .t{font-weight:800;color:#2DD4BF;font-size:.92rem;}
+.scene-h .num{background:#22314a;color:#94A3B8;border-radius:8px;padding:2px 10px;font-size:.78rem;}
+.scene-h .spacer{flex:1;}
+.scene .row{margin-bottom:8px;}
+.inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.inline label{margin:0;}
+.check{display:flex;align-items:center;gap:8px;font-size:.85rem;color:#F8FAFC;cursor:pointer;}
+.check input{width:18px;height:18px;accent-color:#2DD4BF;}
+.pv{margin-top:10px;background:#000;border-radius:10px;overflow:hidden;
+  width:min(240px,100%);aspect-ratio:9/16;position:relative;}
+.pv iframe{position:absolute;top:0;right:0;transform-origin:top right;border:none;}
+.pv.land{aspect-ratio:16/9;width:min(320px,100%);}
+/* ---- لاگ و نتیجه ---- */
+#log{background:#080d18;border:1px solid #22314a;border-radius:12px;padding:12px 14px;
+  font-family:monospace;font-size:.78rem;line-height:1.9;color:#9fb4d0;
+  max-height:240px;overflow-y:auto;direction:ltr;text-align:left;white-space:pre-wrap;}
+#result{display:none;}
+#result video{width:100%;max-height:60vh;border-radius:14px;background:#000;margin-bottom:12px;}
+.status-dot{width:10px;height:10px;border-radius:50%;background:#64748B;display:inline-block;}
+.status-dot.run{background:#facc15;animation:pulse 1.2s infinite;}
+.status-dot.ok{background:#22c55e;}
+.status-dot.err{background:#f87171;}
+@keyframes pulse{50%{opacity:.4;}}
+/* ---- توست ---- */
+#toast{position:fixed;bottom:22px;right:50%;transform:translateX(50%);background:#f87171;
+  color:#fff;padding:12px 22px;border-radius:12px;font-size:.88rem;display:none;z-index:9;
+  max-width:90vw;box-shadow:0 8px 30px rgba(0,0,0,.5);}
+footer{text-align:center;color:#475569;font-size:.75rem;line-height:1.9;}
+@media (max-width:720px){
+  .grid2,.grid3{grid-template-columns:1fr;}
+  .wrap{padding:0 2px;}
+  section{padding:14px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="logo">م</div>
+      <div>
+        <h1>استودیوی موشن‌گرفی</h1>
+        <div class="sub">فایل بدهید — ویدیوی عمودی آماده‌ی انتشار تحویل بگیرید</div>
+      </div>
+    </div>
+    <div class="badge"><span class="status-dot" id="hdr-dot"></span> <span id="hdr-status">آماده</span></div>
+  </header>
+
+  <!-- ۱) مشخصات پروژه -->
+  <section>
+    <h2><span class="n">۱</span> مشخصات پروژه</h2>
+    <div class="grid2">
+      <div>
+        <label>عنوان پروژه</label>
+        <input type="text" id="p-title" value="ویدیوی من"/>
+      </div>
+      <div>
+        <label>فریم‌بر ثانیه (fps)</label>
+        <select id="p-fps">
+          <option>30</option><option>24</option><option>25</option><option>50</option><option>60</option><option>15</option><option>12</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:12px;">
+      <label>قالب ابعاد</label>
+      <div class="inline" id="aspect">
+        <button class="btn sm acc" data-w="1080" data-h="1920">عمودی — ریلز/شورتس ۹:۱۶</button>
+        <button class="btn sm" data-w="1080" data-h="1080">مربع ۱:۱</button>
+        <button class="btn sm" data-w="1920" data-h="1080">افقی ۱۶:۹</button>
+      </div>
+      <div class="grid2" style="margin-top:10px;">
+        <div><label>عرض (px)</label><input type="number" id="p-w" value="1080"/></div>
+        <div><label>ارتفاع (px)</label><input type="number" id="p-h" value="1920"/></div>
+      </div>
+    </div>
+    <div style="margin-top:12px;">
+      <label>پالت رنگ</label>
+      <div class="inline" id="palettes">
+        <button class="btn sm acc" data-p="night">شب سرمه‌ای</button>
+        <button class="btn sm" data-p="rose">رزگلد</button>
+        <button class="btn sm" data-p="day">روز روشن</button>
+      </div>
+      <div class="grid3" style="margin-top:10px;">
+        <div><label>پس‌زمینه</label><input type="color" id="c-bg" value="#0B1220"/></div>
+        <div><label>متن</label><input type="color" id="c-text" value="#F8FAFC"/></div>
+        <div><label>تأکید</label><input type="color" id="c-accent" value="#2DD4BF"/></div>
+        <div><label>متن کم‌رنگ</label><input type="color" id="c-muted" value="#94A3B8"/></div>
+        <div><label>کارت</label><input type="color" id="c-card" value="#131C2E"/></div>
+        <div><label>تأکید ملایم</label><input type="color" id="c-accent_soft" value="#12312F"/></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ۲) آپلود فایل -->
+  <section>
+    <h2><span class="n">۲</span> آپلود فایل‌ها</h2>
+    <div id="drop">
+      <b>فایل‌ها را اینجا رها کنید یا کلیک کنید</b>
+      <p>
+        <b style="color:#F8FAFC">HTML</b> → صحنه‌ی سفارشی با موشن خودکار &nbsp;·&nbsp;
+        <b style="color:#F8FAFC">TXT / MD</b> → صحنه‌های متن کینتیک خودکار &nbsp;·&nbsp;
+        <b style="color:#F8FAFC">تصویر</b> (PNG/JPG/WEBP) → صحنه‌ی تصویر تمام‌صفحه<br/>
+        <b style="color:#F8FAFC">صوت</b> (WAV/MP3/M4A) → گفتار (زیرنویس خودکار) یا موسیقی پس‌زمینه
+      </p>
+    </div>
+    <input type="file" id="file-input" multiple hidden/>
+    <div id="files" style="margin-top:12px;display:flex;flex-direction:column;gap:8px;"></div>
+    <div class="inline" style="margin-top:10px;">
+      <label>صدای موسیقی:</label>
+      <input type="range" id="music-vol" min="0" max="1.5" step="0.05" value="0.25" style="width:140px;"/>
+      <span id="vol-show" class="hint" style="margin:0;">0.25</span>
+      <label class="check"><input type="checkbox" id="ducking" checked/> کم‌شدن موسیقی زیر گفتار</label>
+    </div>
+  </section>
+
+  <!-- ۳) صحنه‌ها -->
+  <section>
+    <h2><span class="n">۳</span> صحنه‌ها</h2>
+    <div class="addbar">
+      <button class="btn sm" data-add="title">+ عنوان</button>
+      <button class="btn sm" data-add="kinetic">+ متن کینتیک</button>
+      <button class="btn sm" data-add="features">+ ویژگی‌ها</button>
+      <button class="btn sm" data-add="chart">+ نمودار</button>
+      <button class="btn sm" data-add="outro">+ پایان‌بندی</button>
+      <button class="btn sm" data-add="html">+ HTML</button>
+    </div>
+    <div id="scene-list"></div>
+    <div class="hint" id="scene-count">هیچ صحنه‌ای نیست — فایل آپلود کنید یا از دکمه‌های بالا اضافه کنید.</div>
+  </section>
+
+  <!-- ۴) رندر -->
+  <section>
+    <h2><span class="n">۴</span> رندر و خروجی</h2>
+    <div class="grid3">
+      <div>
+        <label>موتور رندر</label>
+        <select id="opt-engine">
+          <option value="auto">خودکار (HyperFrames)</option>
+          <option value="builtin">داخلی — بدون Node.js</option>
+          <option value="hyperframes">HyperFrames</option>
+        </select>
+      </div>
+      <div>
+        <label>کیفیت</label>
+        <select id="opt-quality">
+          <option value="delivery">نهایی — delivery</option>
+          <option value="looks">looks</option>
+          <option value="standard">standard</option>
+          <option value="draft">پیش‌نمایش — draft</option>
+        </select>
+      </div>
+      <div>
+        <label>زیرنویس</label>
+        <select id="opt-subs">
+          <option value="auto">خودکار</option>
+          <option value="whisper">Whisper (دقیق)</option>
+          <option value="script">از متن صحنه‌ها</option>
+          <option value="none">بدون زیرنویس</option>
+        </select>
+      </div>
+      <div>
+        <label>مدل Whisper</label>
+        <select id="opt-model">
+          <option>small</option><option>base</option><option>tiny</option>
+          <option>medium</option><option>large</option><option>turbo</option>
+        </select>
+      </div>
+      <div>
+        <label>CRF کیفیت کدگذاری</label>
+        <input type="number" id="opt-crf" value="18"/>
+      </div>
+    </div>
+    <div style="margin-top:16px;">
+      <button class="btn acc" id="render-btn" style="padding:14px 40px;font-size:1rem;">🎬 ساخت ویدیو</button>
+      <span class="hint" style="display:inline-block;margin-inline-start:12px;">رندر ممکن است چند دقیقه طول بکشد؛ این صفحه را باز نگه دارید.</span>
+    </div>
+  </section>
+
+  <!-- ۵) پیشرفت و نتیجه -->
+  <section id="progress-sec" style="display:none;">
+    <h2><span class="n">۵</span> وضعیت رندر</h2>
+    <div id="log"></div>
+    <div id="result" style="margin-top:14px;">
+      <video id="player" controls playsinline></video>
+      <div class="inline">
+        <a class="btn acc" id="dl-video" download="moshengarfi.mp4">⬇ دانلود MP4</a>
+        <a class="btn" id="dl-srt" download="moshengarfi.srt" style="display:none;">⬇ دانلود SRT زیرنویس</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    موشن‌گرفی — از استوری‌بورد تا ویدیوی عمودی · HyperFrames + FFmpeg + Whisper
+  </footer>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ---------- وضعیت ---------- */
+const PALETTES = {
+  night: { bg:"#0B1220", text:"#F8FAFC", accent:"#2DD4BF", muted:"#94A3B8", card:"#131C2E", accent_soft:"#12312F" },
+  rose:  { bg:"#1a0f1a", text:"#FFF0F5", accent:"#F472B6", muted:"#C48AA8", card:"#2b1a2b", accent_soft:"#3d1f33" },
+  day:   { bg:"#F8FAFC", text:"#0B1220", accent:"#0D9488", muted:"#64748B", card:"#E2E8F0", accent_soft:"#CCFBF1" },
+};
+const state = {
+  meta: { title:"ویدیوی من", width:1080, height:1920, fps:30,
+          theme: {...PALETTES.night} },
+  audio: { voiceover:null, music:null, music_volume:0.25, ducking:true },
+  scenes: [],
+  nextId: 1,
+  jobId: null, busy: false,
+};
+const $ = s => document.querySelector(s);
+const el = (tag, cls, html) => { const d = document.createElement(tag); if (cls) d.className = cls; if (html != null) d.innerHTML = html; return d; };
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", 4200); }
+function setHdr(status, cls) { $("#hdr-status").textContent = status; $("#hdr-dot").className = "status-dot " + (cls || ""); }
+
+/* ---------- آپلود ---------- */
+const drop = $("#drop");
+drop.addEventListener("click", () => $("#file-input").click());
+drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); handleFiles(e.dataTransfer.files); });
+$("#file-input").addEventListener("change", e => { handleFiles(e.target.files); e.target.value = ""; });
+
+function b64(file) {
+  return new Promise((ok, err) => {
+    const r = new FileReader();
+    r.onload = () => ok(r.result.split(",", 2)[1]);
+    r.onerror = () => err(new Error("خواندن فایل ناموفق بود"));
+    r.readAsDataURL(file);
+  });
+}
+function textOf(file) {
+  return new Promise((ok, err) => {
+    const r = new FileReader();
+    r.onload = () => ok(r.result);
+    r.onerror = () => err(new Error("خواندن فایل ناموفق بود"));
+    r.readAsText(file, "utf-8");
+  });
+}
+
+async function handleFiles(list) {
+  for (const f of list) {
+    try {
+      const ext = f.name.split(".").pop().toLowerCase();
+      if (ext === "html" || ext === "htm") {
+        await addHtmlScene(f.name, await b64(f), await textOf(f));
+      } else if (ext === "txt" || ext === "md") {
+        addTextScenes(await textOf(f));
+      } else if (["png","jpg","jpeg","webp","gif","bmp","svg"].includes(ext)) {
+        await addImageScene(f.name, await b64(f));
+      } else if (["wav","mp3","m4a","ogg","flac","aac"].includes(ext)) {
+        addAudioChip(f.name, await b64(f));
+      } else {
+        toast("پسوند «." + ext + "» پشتیبانی نمی‌شود — از HTML، متن، تصویر یا صوت استفاده کنید.");
+      }
+      renderScenes(); renderFiles();
+    } catch (e) { toast("خطا در فایل «" + f.name + "»: " + e.message); }
+  }
+}
+
+function addAudioChip(name, b64) {
+  const role = !state.audio.voiceover ? "voiceover" : (state.audio.music ? null : "music");
+  if (role === null) { toast("حداکثر یک فایل گفتار و یک موسیقی — فایل «" + name + "» نادیده گرفته شد."); return; }
+  state.audio[role] = { name, b64 };
+}
+function renderFiles() {
+  const box = $("#files"); box.innerHTML = "";
+  for (const role of ["voiceover", "music"]) {
+    const a = state.audio[role]; if (!a) continue;
+    const chip = el("div", "chip",
+      "<b>" + esc(a.name) + "</b><span class='hint' style='margin:0'>" +
+      (role === "voiceover" ? "گفتار (زیرنویس خودکار)" : "موسیقی پس‌زمینه") + "</span>");
+    const sel = el("select");
+    sel.innerHTML = "<option value='voiceover'" + (role === "voiceover" ? " selected" : "") + ">گفتار</option>" +
+                    "<option value='music'" + (role === "music" ? " selected" : "") + ">موسیقی</option>";
+    sel.addEventListener("change", () => {
+      const other = sel.value === "voiceover" ? "music" : "voiceover";
+      if (state.audio[sel.value]) { toast("جای این نقش پر است."); sel.value = role; return; }
+      state.audio[sel.value] = a; state.audio[role] = null; renderFiles();
+    });
+    const rm = el("button", "btn sm danger", "حذف");
+    rm.addEventListener("click", () => { state.audio[role] = null; renderFiles(); });
+    chip.append(sel, rm); box.append(chip);
+  }
+}
+
+/* ---------- سازنده‌ی صحنه‌ها ---------- */
+function addHtmlScene(name, b64data, htmlText) {
+  state.scenes.push({ id: state.nextId++, type: "html", duration: 10,
+    auto_motion: true, voiceover_text: "",
+    file: { name, b64: b64data, text: htmlText || "" } });
+}
+function addImageScene(name, b64data) {
+  const ext = name.split(".").pop().toLowerCase();
+  const mime = ext === "svg" ? "image/svg+xml" : "image/" + (ext === "jpg" ? "jpeg" : ext);
+  const html = "<!doctype html><html lang=\"fa\" dir=\"rtl\"><head><meta charset=\"UTF-8\"/>" +
+    "<style>html,body{width:" + state.meta.width + "px;height:" + state.meta.height + "px;margin:0;overflow:hidden;}" +
+    "body{background:" + state.meta.theme.bg + ";display:flex;align-items:center;justify-content:center;}" +
+    "img{max-width:100%;max-height:100%;object-fit:contain;}</style></head>" +
+    "<body><img src=\"data:" + mime + ";base64," + b64data + "\"/></body></html>";
+  const safe = "تصویر " + name.replace(/</g, "");
+  state.scenes.push({ id: state.nextId++, type: "html", duration: 8,
+    auto_motion: true, voiceover_text: "",
+    file: { name: "image-" + state.nextId + ".html", b64: btoa(unescape(encodeURIComponent(html))), text: html } });
+}
+function addTextScenes(txt) {
+  const paras = txt.split(/\n\s*\n|\r\n\s*\r\n/).map(s => s.trim().replace(/\s+/g, " ")).filter(s => s.length > 1);
+  if (!paras.length) { toast("فایل متنی خالی است."); return; }
+  for (const p of paras.slice(0, 12)) {
+    const words = p.split(" ");
+    const lines = [];
+    for (let i = 0; i < words.length; i += 5) lines.push(words.slice(i, i + 5).join(" "));
+    const dur = Math.min(20, Math.max(3, Math.round(2 + words.length * 0.45)));
+    state.scenes.push({ id: state.nextId++, type: "kinetic", duration: dur,
+      emphasize_last: true, voiceover_text: p, lines });
+  }
+}
+$("#scene-list").addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const card = b.closest(".scene"); const id = +card.dataset.id;
+  const idx = state.scenes.findIndex(s => s.id === id);
+  const sc = state.scenes[idx];
+  const act = b.dataset.act;
+  if (act === "up" && idx > 0) { [state.scenes[idx - 1], state.scenes[idx]] = [sc, state.scenes[idx - 1]]; renderScenes(); }
+  else if (act === "down" && idx < state.scenes.length - 1) { [state.scenes[idx + 1], state.scenes[idx]] = [sc, state.scenes[idx + 1]]; renderScenes(); }
+  else if (act === "del") { state.scenes.splice(idx, 1); renderScenes(); }
+});
+document.querySelectorAll("[data-add]").forEach(btn => btn.addEventListener("click", () => {
+  const t = btn.dataset.add;
+  const sc = { id: state.nextId++, type: t, duration: 6, voiceover_text: "" };
+  if (t === "html") { sc.auto_motion = true; sc.file = null; sc.duration = 10; }
+  if (t === "kinetic") { sc.lines = ["خط اول", "خط دوم", "خط پایانی تأکیدی"]; sc.emphasize_last = true; }
+  if (t === "title") { sc.badge = ""; sc.title = "عنوان بزرگ"; sc.subtitle = "یک جمله‌ی توضیحی"; }
+  if (t === "features") { sc.heading = "چرا ما؟"; sc.items = [{ title: "ویژگی", desc: "توضیح" }]; sc.duration = 8; }
+  if (t === "chart") { sc.heading = "مقایسه"; sc.data = [{ label: "قبل", value: 45, unit: "دقیقه" }, { label: "بعد", value: 2, unit: "دقیقه", highlight: true }]; sc.duration = 7; }
+  if (t === "outro") { sc.title = "شروع کن"; sc.subtitle = "جمله‌ی پایانی"; sc.cta = "example.com"; sc.logo = "م"; }
+  state.scenes.push(sc); renderScenes();
+}));
+
+/* ---------- رندر لیست صحنه‌ها ---------- */
+const TYPE_NAMES = { title:"عنوان", kinetic:"متن کینتیک", features:"ویژگی‌ها", chart:"نمودار", outro:"پایان‌بندی", html:"HTML سفارشی" };
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function renderScenes() {
+  const box = $("#scene-list"); box.innerHTML = "";
+  $("#scene-count").textContent = state.scenes.length
+    ? state.scenes.length + " صحنه · مجموع " + state.scenes.reduce((a, s) => a + (+s.duration || 0), 0).toFixed(1) + " ثانیه"
+    : "هیچ صحنه‌ای نیست — فایل آپلود کنید یا از دکمه‌های بالا اضافه کنید.";
+  state.scenes.forEach((sc, i) => {
+    const card = el("div", "scene"); card.dataset.id = sc.id;
+    const head = el("div", "scene-h");
+    head.innerHTML = "<span class='num'>" + (i + 1) + "</span><span class='t'>" + TYPE_NAMES[sc.type] + "</span>";
+    head.append(
+      Object.assign(el("span", "hint", "مدت (ثانیه)"), { style: "margin:0 6px 0 0;" }));
+    const dur = el("input"); dur.type = "number"; dur.min = "0.5"; dur.max = "60"; dur.step = "0.5";
+    dur.value = sc.duration; dur.style.width = "84px";
+    dur.addEventListener("input", () => sc.duration = +dur.value || 6);
+    const up = el("button", "btn sm", "↑"); up.dataset.act = "up";
+    const dn = el("button", "btn sm", "↓"); dn.dataset.act = "down";
+    const del = el("button", "btn sm danger", "حذف"); del.dataset.act = "del";
+    head.append(dur, up, dn, el("span", "spacer"), del);
+    card.append(head);
+    const body = el("div");
+
+    if (sc.type === "html") {
+      const wrap = el("div", "row inline");
+      const chk = el("label", "check", "<input type='checkbox' " + (sc.auto_motion ? "checked" : "") + "/> موشن ورود خودکار (GSAP)");
+      chk.querySelector("input").addEventListener("change", e => sc.auto_motion = e.target.checked);
+      wrap.append(chk);
+      if (sc.file) wrap.append(el("span", "chip", "<b>" + esc(sc.file.name) + "</b> <span class='hint' style='margin:0'>" + Math.round(sc.file.b64.length * 3 / 4 / 1024) + "KB</span>"));
+      else wrap.append(el("span", "hint", "⚠ فایل HTML هنوز انتخاب نشده"));
+      body.append(wrap);
+      const vo = el("div", "row");
+      vo.innerHTML = "<label>متن گویندگان (برای زیرنویس — اختیاری)</label>";
+      const ta = el("textarea"); ta.value = sc.voiceover_text || "";
+      ta.addEventListener("input", () => sc.voiceover_text = ta.value);
+      vo.append(ta); body.append(vo);
+      if (sc.file && sc.file.text) {
+        const pv = el("div", "pv" + (state.meta.width > state.meta.height ? " land" : ""));
+        const fr = el("iframe"); fr.srcdoc = sc.file.text; fr.sandbox = "allow-same-origin";
+        const pw = pv.clientWidth || 240, scale = pw / state.meta.width;
+        fr.style.width = state.meta.width + "px"; fr.style.height = state.meta.height + "px";
+        fr.style.transform = "scale(" + scale.toFixed(4) + ")";
+        fr.addEventListener("load", () => { const pw = pv.clientWidth || 240; const s = pw / state.meta.width; fr.style.transform = "scale(" + s.toFixed(4) + ")"; });
+        pv.append(fr); body.append(pv);
+        pv.style.aspectRatio = (state.meta.width / state.meta.height).toFixed(3);
+      }
+    }
+
+    const field = (label, key, placeholder) => {
+      const d = el("div", "row");
+      d.innerHTML = "<label>" + label + "</label>";
+      const inp = el("input"); inp.type = "text"; inp.value = sc[key] || "";
+      if (placeholder) inp.placeholder = placeholder;
+      inp.addEventListener("input", () => sc[key] = inp.value);
+      d.append(inp); return d;
+    };
+    const area = (label, key, hint) => {
+      const d = el("div", "row");
+      d.innerHTML = "<label>" + label + "</label>";
+      const ta = el("textarea"); ta.value = (sc[key] || []).join("\n");
+      if (hint) ta.placeholder = hint;
+      ta.addEventListener("input", () => sc[key] = ta.value.split("\n").map(x => x.trim()).filter(Boolean));
+      d.append(ta); if (hint) d.append(el("div", "hint", hint));
+      return d;
+    };
+
+    if (sc.type === "title") body.append(field("بَج (اختیاری)", "badge"), field("عنوان", "title"), field("زیرعنوان", "subtitle"));
+    if (sc.type === "kinetic") body.append(area("خطوط (هر خط یک جمله)", "lines"));
+    if (sc.type === "features") body.append(field("تیتر", "heading"), area("آیتم‌ها — «عنوان | توضیح»", "itemsSrc", "سرعت | سریع‌تر از همیشه"));
+    if (sc.type === "chart") body.append(field("تیتر", "heading"), area("داده‌ها — «برچسب | عدد | واحد | *»", "dataSrc", "قبل | 45 | دقیقه\nبعد | 2 | دقیقه | *"));
+    if (sc.type === "outro") body.append(field("عنوان", "title"), field("زیرعنوان", "subtitle"), field("دکمه/آدرس CTA", "cta"), field("حرف لوگو", "logo"));
+
+    const voAll = el("div", "row");
+    voAll.innerHTML = "<label>متن گویندگان (برای زیرنویس — اختیاری)</label>";
+    const taV = el("textarea"); taV.value = sc.voiceover_text || "";
+    taV.addEventListener("input", () => sc.voiceover_text = taV.value);
+    voAll.append(taV); body.append(voAll);
+
+    card.append(body); box.append(card);
+  });
+}
+
+/* پارس منابع متنی به ساختار */
+function normalizeScene(sc) {
+  if (sc.type === "features" && sc.itemsSrc) {
+    sc.items = sc.itemsSrc.map(l => { const [t, ...d] = l.split("|"); return { title: (t || "").trim(), desc: d.join("|").trim() }; }).filter(x => x.title);
+  }
+  if (sc.type === "chart" && sc.dataSrc) {
+    sc.data = sc.dataSrc.map(l => {
+      const [label, value, unit, star] = l.split("|").map(x => (x || "").trim());
+      const v = parseFloat(value); if (isNaN(v)) return null;
+      const d = { label: label || "", value: v };
+      if (unit) d.unit = unit;
+      if (star === "*" || star === "★" || star === "highlight") d.highlight = true;
+      return d;
+    }).filter(Boolean);
+  }
+  return sc;
+}
+
+/* ---------- تنظیمات پروژه ---------- */
+$("#p-title").addEventListener("input", e => state.meta.title = e.target.value);
+$("#p-w").addEventListener("input", e => state.meta.width = +e.target.value || 1080);
+$("#p-h").addEventListener("input", e => state.meta.height = +e.target.value || 1920);
+$("#p-fps").addEventListener("change", e => state.meta.fps = +e.target.value);
+document.querySelectorAll("#aspect button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("#aspect button").forEach(x => x.classList.remove("acc"));
+  b.classList.add("acc");
+  state.meta.width = +b.dataset.w; state.meta.height = +b.dataset.h;
+  $("#p-w").value = b.dataset.w; $("#p-h").value = b.dataset.h;
+  renderScenes();
+}));
+document.querySelectorAll("#palettes button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("#palettes button").forEach(x => x.classList.remove("acc"));
+  b.classList.add("acc");
+  const p = PALETTES[b.dataset.p];
+  for (const k in p) { state.meta.theme[k] = p[k]; $("#c-" + k).value = p[k]; }
+}));
+for (const k of ["bg","text","accent","muted","card","accent_soft"]) {
+  $("#c-" + k).addEventListener("input", e => state.meta.theme[k] = e.target.value);
+}
+$("#music-vol").addEventListener("input", e => { state.audio.music_volume = +e.target.value; $("#vol-show").textContent = (+e.target.value).toFixed(2); });
+$("#ducking").addEventListener("change", e => state.audio.ducking = e.target.checked);
+
+/* ---------- رندر ---------- */
+$("#render-btn").addEventListener("click", async () => {
+  if (state.busy) return;
+  if (!state.scenes.length) { toast("حداقل یک صحنه لازم است."); return; }
+  const htmlMissing = state.scenes.some(s => s.type === "html" && !s.file);
+  if (htmlMissing) { toast("یک صحنه‌ی HTML بدون فایل است — فایل را آپلود یا صحنه را حذف کنید."); return; }
+  state.busy = true; $("#render-btn").disabled = true;
+  $("#progress-sec").style.display = ""; $("#log").textContent = ""; $("#result").style.display = "none";
+  setHdr("در حال رندر…", "run");
+  const payload = {
+    meta: state.meta,
+    audio: { voiceover: state.audio.voiceover, music: state.audio.music,
+             music_volume: state.audio.music_volume, ducking: state.audio.ducking },
+    scenes: state.scenes.map(s => {
+      const o = { type: s.type, duration: +s.duration };
+      if (s.voiceover_text) o.voiceover_text = s.voiceover_text;
+      if (s.type === "html") { o.auto_motion = !!s.auto_motion; o.file = { name: s.file.name, content_b64: s.file.b64 }; }
+      if (s.type === "title") { o.badge = s.badge || ""; o.title = s.title || ""; o.subtitle = s.subtitle || ""; }
+      if (s.type === "kinetic") { o.lines = s.lines || []; o.emphasize_last = s.emphasize_last !== false; }
+      if (s.type === "features") { o.heading = s.heading || ""; o.items = (s.itemsSrc ? null : s.items) || s.items || []; if (s.itemsSrc) o.items = s.itemsSrc.map(l => { const [t, ...d] = l.split("|"); return { title: (t || "").trim(), desc: d.join("|").trim() }; }).filter(x => x.title); }
+      if (s.type === "chart") { o.heading = s.heading || ""; o.data = s.data || []; if (s.dataSrc) { o.data = s.dataSrc.map(l => { const [label, value, unit, star] = l.split("|").map(x => (x || "").trim()); const v = parseFloat(value); if (isNaN(v)) return null; const d = { label: label || "", value: v }; if (unit) d.unit = unit; if (star === "*" || star === "★" || star === "highlight") d.highlight = true; return d; }).filter(Boolean); } }
+      if (s.type === "outro") { o.title = s.title || ""; o.subtitle = s.subtitle || ""; o.cta = s.cta || ""; if (s.logo) o.logo = s.logo; }
+      return o;
+    }),
+    options: {
+      engine: $("#opt-engine").value, quality: $("#opt-quality").value,
+      crf: +$("#opt-crf").value || 18, sub_source: $("#opt-subs").value,
+      whisper_model: $("#opt-model").value,
+    },
+  };
+  try {
+    const res = await fetch("/api/render", { method: "POST",
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (!res.ok) { throw new Error(data.error || "خطای سرور"); }
+    state.jobId = data.id;
+    poll();
+  } catch (e) {
+    toast("شروع رندر ناموفق: " + e.message);
+    setHdr("آماده", ""); state.busy = false; $("#render-btn").disabled = false;
+  }
+});
+let lastLogLen = 0;
+async function poll() {
+  if (!state.jobId) return;
+  try {
+    const res = await fetch("/api/status?id=" + state.jobId);
+    const st = await res.json();
+    if (st.log && st.log.length !== lastLogLen) {
+      $("#log").textContent = st.log.join("\n");
+      $("#log").scrollTop = $("#log").scrollHeight;
+      lastLogLen = st.log.length;
+    }
+    if (st.status === "done") {
+      setHdr("تمام شد ✔", "ok");
+      $("#result").style.display = "block";
+      const vurl = "/api/download?id=" + state.jobId + "&which=video";
+      $("#player").src = vurl; $("#dl-video").href = vurl;
+      if (st.hasSrt) { $("#dl-srt").style.display = ""; $("#dl-srt").href = "/api/download?id=" + state.jobId + "&which=srt"; }
+      else $("#dl-srt").style.display = "none";
+      state.busy = false; $("#render-btn").disabled = false; return;
+    }
+    if (st.status === "error") {
+      setHdr("خطا ✗", "err");
+      toast("رندر ناموفق: " + (st.error || "جزئیات در لاگ"));
+      state.busy = false; $("#render-btn").disabled = false; return;
+    }
+    setTimeout(poll, 1200);
+  } catch (e) { setTimeout(poll, 2500); }
+}
+
+/* شروع با یک پروژه‌ی نمونه‌ی کوچک */
+state.scenes.push({ id: state.nextId++, type: "title", duration: 5, badge: "سلام", title: "ویدیوی من", subtitle: "صحنه‌ها را اضافه یا فایل آپلود کنید", voiceover_text: "" });
+renderScenes();
+</script>
+</body>
+</html>

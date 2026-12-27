@@ -56,7 +56,10 @@ moshengarfi doctor             # بررسی آماده‌بودن همه‌چی�
 # ۱) رندر دموی آماده (معرفی اپلیکیشن موشن‌گرفی، ۴۶ ثانیه)
 moshengarfi render demo/storyboard.yaml
 
-# ۲) ساخت پروژه‌ی خودتان
+# ۲) محیط گرافیکی وب: آپلود فایل و ساخت ویدیو در مرورگر
+moshengarfi web                  # http://127.0.0.1:8000 باز می‌شود
+
+# ۳) ساخت پروژه‌ی خودتان
 moshengarfi init my-video
 cd my-video          # storyboard.yaml را ویرایش کنید
 moshengarfi render storyboard.yaml
@@ -64,6 +67,20 @@ moshengarfi render storyboard.yaml
 
 خروجی: `output/*.mp4` با ابعاد 1080×1920، زیرنویس حک‌شده و فایل `.srt` جدا.
 نتیجه‌ی اجرای همین دستور روی این ریپو به‌صورت آماده در `demo/sample/app_intro.mp4` قرار دارد.
+
+## استودیوی وب (محیط گرافیکی)
+
+`moshengarfi web` یک رابط گرافیکی RTL تک‌فایل در مرورگر باز می‌کند؛ سرور فقط با کتابخانه‌های استاندارد پایتون است (بدون وابستگی جدید):
+
+- **آپلود درگ‌ودراپ**: فایل HTML → صحنه‌ی سفارشی با موشن ورود خودکار؛ TXT/MD → صحنه‌های متن کینتیک خودکار (تکه‌به‌تکه، با متن گویندگان)؛ تصویر (PNG/JPG/WEBP/SVG) → صحنه‌ی تصویر تمام‌صفحه؛ صوت (WAV/MP3/M4A) → گفتار (زیرنویس Whisper) یا موسیقی پس‌زمینه، با نقش قابل تعویض.
+- **سازنده‌ی صحنه**: افزودن/جابه‌جایی/حذف صحنه‌های `title` / `kinetic` / `features` / `chart` / `outro` / `html` با فیلدهای کامل، مدت و متن گویندگان؛ پیش‌نمایش زنده‌ی HTML داخل کارت.
+- **تم و ابعاد**: قالب عمودی ۹:۱۶ / مربع / افقی + سه پالت آماده و انتخابگر رنگ.
+- **رندر زنده**: لاگ پیشرفت، پخش‌کننده‌ی ویدیو و دانلود MP4 + SRT؛ پروژه‌ها و خروجی‌ها در `moshengarfi-web/jobs/<id>/` ذخیره می‌شوند.
+- گزینه‌ها: `--host`، `--port/-p`، `--workspace`، `--no-open`.
+
+```bash
+moshengarfi web -p 8080 --workspace ~/my-projects --no-open
+```
 
 ### گزینه‌های پرکاربرد رندر
 
@@ -182,7 +199,7 @@ moshengarfi init my-video && cd my-video    # edit storyboard.yaml, then:
 moshengarfi render storyboard.yaml
 ```
 
-Scene types: `title`, `kinetic`, `features`, `chart`, `outro`, plus custom `html` scenes built from your own HTML file (`html_file` + optional `auto_motion` entrance animation via GSAP; HyperFrames engine only) — all RTL-ready with the bundled Vazirmatn font. If Node.js is unavailable, `--engine builtin` renders the same storyboard with a pure-Python (Pillow) engine. Subtitles come from Whisper word timestamps (SRT sidecar + burned-in ASS); a script-based approximate timing mode works without ASR. Python API:
+Scene types: `title`, `kinetic`, `features`, `chart`, `outro`, plus custom `html` scenes built from your own HTML file (`html_file` + optional `auto_motion` entrance animation via GSAP; HyperFrames engine only) — all RTL-ready with the bundled Vazirmatn font. If Node.js is unavailable, `--engine builtin` renders the same storyboard with a pure-Python (Pillow) engine. Subtitles come from Whisper word timestamps (SRT sidecar + burned-in ASS); a script-based approximate timing mode works without ASR. A built-in browser GUI (`moshengarfi web`) accepts drag-and-drop uploads (HTML/TXT/images/audio), builds scenes, renders in the background and streams the MP4/SRT back — standard library only. Python API:
 
 ```python
 from moshengarfi.pipeline import Renderer

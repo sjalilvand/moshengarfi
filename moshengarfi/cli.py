@@ -246,3 +246,15 @@ def doctor() -> None:
         click.echo("   moshengarfi render demo/storyboard.yaml")
     else:
         click.echo(f"{bad} مورد باید برطرف شود؛ برای رندر بدون Node از --engine builtin استفاده کنید.")
+
+
+@main.command()
+@click.option("--host", default="127.0.0.1", show_default=True, help="آدرس سرور")
+@click.option("--port", "-p", default=8000, show_default=True, type=int, help="پورت سرور")
+@click.option("--workspace", type=click.Path(), default=None,
+              help="پوشه‌ی کار آپلودها و خروجی‌ها (پیش‌فرض: ./moshengarfi-web)")
+@click.option("--no-open", is_flag=True, help="بازنکردن خودکار مرورگر")
+def web(host: str, port: int, workspace, no_open: bool) -> None:
+    """محیط گرافیکی وب: آپلود فایل (HTML/متن/تصویر/صوت) و ساخت ویدیو در مرورگر."""
+    from .webapp import serve
+    serve(host=host, port=port, workspace=workspace, open_browser=not no_open)

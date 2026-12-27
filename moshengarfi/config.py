@@ -6,7 +6,7 @@ from importlib.resources import files as _res_files
 from pathlib import Path
 
 APP_NAME = "moshengarfi"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 # نسخه‌ی HyperFrames که پایپ‌لاین با آن تست شده است
 HYPERFRAMES_VERSION = "0.10.77"
