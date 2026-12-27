@@ -204,7 +204,7 @@ class Storyboard:
         scenes_in = data.get("scenes")
         _require(isinstance(scenes_in, list) and len(scenes_in) > 0,
                  "بخش «scenes» باید فهرستی با حداقل یک صحنه باشد.")
-        _require(len(scenes_in) <= 12, "حداکثر ۱۲ صحنه پشتیبانی می‌شود.")
+        _require(len(scenes_in) <= 40, "حداکثر ۴۰ صحنه پشتیبانی می‌شود.")
 
         scenes: list[Scene] = []
         per_scene_vo = 0
