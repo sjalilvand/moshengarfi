@@ -168,16 +168,17 @@ class ScenePainter:
         y0 = y - line_h * len(lines) / 2.0
         idx = 0
         for li, line in enumerate(lines):
-            lw = sum(widths[idx + k] for k in range(len(line))) + space_w * (len(line) - 1)
+            base = idx
+            lw = sum(widths[base + k] for k in range(len(line))) + space_w * (len(line) - 1)
             right = center_x + lw / 2.0
             ly = y0 + line_h * (li + 0.5)
             for k, wd in enumerate(line):
-                a = _ease_out((t - (start + idx * stagger)) / dur)
+                a = _ease_out((t - (start + (base + k) * stagger)) / dur)
                 oy = (1.0 - a) * rise
-                self._draw_text(img, draw, (right - widths[idx + k] / 2.0, ly + oy),
+                self._draw_text(img, draw, (right - widths[base + k] / 2.0, ly + oy),
                                 wd, f, fill, alpha=a)
-                right -= widths[idx + k] + space_w
-                idx += 1
+                right -= widths[base + k] + space_w
+            idx += len(line)
 
     # ---------- لایه‌های مشترک ----------
     def paint_background(self, img, draw, t, T):  # noqa: ANN001

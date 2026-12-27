@@ -34,7 +34,7 @@ _REQUIRED_FIELDS: dict[str, tuple[str, ...]] = {
     "outro": ("title",),
 }
 
-_VALID_FPS = (24, 25, 30, 50, 60)
+_VALID_FPS = (12, 15, 24, 25, 30, 50, 60)
 
 
 def _require(cond: Any, msg: str) -> None:  # noqa: ANN401
