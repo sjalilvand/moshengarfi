@@ -1,0 +1,150 @@
+# راهنمای کامل استفاده از موشن‌گرفی
+
+## ۱) ساخت پروژه‌ی جدید
+
+```bash
+moshengarfi init my-video
+cd my-video
+```
+
+ساختار ساخته‌شده:
+
+```
+my-video/
+├── storyboard.yaml      ← استوری‌بورد نمونه؛ ویرایشش کنید
+├── assets/voiceover/    ← فایل‌های گفتار (اختیاری)
+├── assets/music/        ← موسیقی پس‌زمینه (اختیاری)
+└── output/              ← خروجی‌ها اینجا می‌روند
+```
+
+## ۲) رندر
+
+```bash
+moshengarfi render storyboard.yaml
+```
+
+| گزینه | مقادیر | توضیح |
+|---|---|---|
+| `--out / -o` | مسیر فایل | خروجی MP4 (پیش‌فرض: از `meta.output`) |
+| `--engine` | `auto` \| `hyperframes` \| `builtin` | موتور رندر صحنه |
+| `--quality` | `draft` \| `standard` \| `looks` \| `delivery` | کیفیت رندر HyperFrames |
+| `--crf` | عدد (پیش‌فرض ۱۸) | کیفیت کدگذاری نهایی (کمتر = کیفیت بالاتر) |
+| `--workers` | عدد | ورکرهای موازی HyperFrames (هر ورکر ~۲۵۶MB رم) |
+| `--sub-source` | `auto` \| `whisper` \| `script` \| `none` | منبع زمان‌بندی زیرنویس |
+| `--whisper-model` | `tiny` \| `base` \| `small` \| `medium` \| `large` \| `turbo` | مدل Whisper |
+| `--language` | کد زبان (پیش‌فرض `fa`) | زبان گفتار برای Whisper |
+| `--keep-temp` | پرچم | نگه‌داشتن صحنه‌ها و subs.ass |
+| `--reuse-scenes` | پرچم | استفاده‌ی مجدد از صحنه‌های رندرشده با همان مدت |
+
+نکته: `auto` بودن موتور یعنی اگر Node.js/HyperFrames در دسترس نبود، خودکار موتور داخلی استفاده می‌شود.
+
+## ۳) استوری‌بورد — مرجع کامل
+
+```yaml
+version: 1
+
+meta:
+  title: «نام پروژه»              # فقط نمایشی
+  output: output/final.mp4        # مسیر خروجی (نسبی به فایل YAML)
+  width: 1080                     # عمودی پیشنهادی
+  height: 1920
+  fps: 30                         # 12 | 15 | 24 | 25 | 30 | 50 | 60
+  theme:                          # رنگ‌ها (مینیمال تخت)
+    bg: "#0B1220"
+    text: "#F8FAFC"
+    accent: "#2DD4BF"
+    muted: "#94A3B8"
+    card: "#131C2E"
+    accent_soft: "#12312F"
+
+audio:
+  voiceover: assets/voiceover/all.wav   # یا فایل سراسری؛ یا صحنه‌به‌صحنه
+  music: assets/music/theme.m4a         # اختیاری
+  music_volume: 0.25                    # 0 تا 1.5
+  ducking: true                         # کم‌شدن موسیقی زیر گفتار
+  loudnorm: { i: -16.0, tp: -1.5, lra: 11.0 }
+
+scenes:
+  - type: title
+    duration: 4.5              # ثانیه (۰.۵ تا ۶۰)
+    badge: معرفی               # اختیاری — بَج بالای عنوان
+    title: عنوان بزرگ
+    subtitle: توضیح یک‌خطی
+    # voiceover: vo_01.wav           # فایل صوت این صحنه (یا همه‌ی صحنه‌ها)
+    # voiceover_text: متن گویندگان    # برای زیرنویس بدون ASR
+
+  - type: kinetic
+    duration: 5.0
+    lines: [خط اول, خط دوم, خط پایانی]
+    emphasize_last: true             # خط آخر فیروزه‌ای شود
+
+  - type: features
+    duration: 8.0
+    heading: چرا ما؟
+    items:                           # ۲ تا ۴ آیتم پیشنهاد می‌شود
+      - { title: ویژگی, desc: توضیح کوتاه }
+
+  - type: chart
+    duration: 6.0
+    heading: مقایسه
+    data:
+      - { label: قبل, value: 45, unit: دقیقه }
+      - { label: بعد, value: 2, unit: دقیقه, highlight: true }
+
+  - type: outro
+    duration: 4.5
+    title: شروع کن
+    subtitle: یک جمله‌ی پایانی
+    cta: github.com/you/repo
+    logo: م                          # حرف/نماد داخل مربع فیروزه‌ای
+```
+
+### قواعد
+
+- حداکثر ۱۲ صحنه؛ هر صحنه ۰.۵ تا ۶۰ ثانیه.
+- اگر برای **هر** صحنه `voiceover` گذاشتید، باید برای **همه‌ی** صحنه‌ها باشد؛ در غیر این صورت از `audio.voiceover` (یک فایل سراسری) استفاده کنید.
+- طول پیشنهادی هر صحنه = طول فایل گویندگانِ همان صحنه + حدود ۱ ثانیه.
+- ارقام در نمودار به‌صورت خودکار فارسی و شمارشی می‌شوند؛ میله‌ها از راست رشد می‌کنند.
+- متن‌ها با فونت Vazirmatn (داخل پروژه) رندر می‌شوند؛ برای فونت دیگر چهار فایل `Regular/Medium/Bold/ExtraBold` را در `moshengarfi/assets/fonts/` جایگزین کنید و نام خانواده را در `subs.py` (`SUBTITLE_FONT_FAMILY`) و قالب‌ها عوض کنید.
+
+## ۴) فقط زیرنویس
+
+```bash
+# ورودی: هر فایل صوت/ویدیو؛ خروجی: فایل .srt و .ass کنارش
+moshengarfi subtitles narration.wav --model small --language fa
+moshengarfi subtitles narration.wav --only srt        # فقط SRT
+moshengarfi subtitles narration.wav --download-root /path/to/cache
+```
+
+## ۵) بررسی سلامت محیط
+
+```bash
+moshengarfi doctor
+```
+
+چه چیزهایی بررسی می‌شود: نسخه‌ی Python، کتابخانه‌های ضروری، FFmpeg + فیلتر libass، Node.js ≥ 22.19، نصب HyperFrames (یا کش)، Whisper، فونت‌ها و فضای دیسک.
+
+## ۶) متغیرهای محیطی
+
+| متغیر | کاربرد |
+|---|---|
+| `MOSHENGARFI_HOME` | پوشه‌ی کش (نصب HyperFrames، مرورگر headless) |
+| `MOSHENGARFI_HF_BIN` | مسیر دستی اجرایی hyperframes (محیط‌های از پیش نصب‌شده) |
+
+## ۷) جریان کار پیشنهادی برای یک ویدیوی جدید
+
+1. `moshengarfi init proj` و ویرایش `storyboard.yaml`
+2. ضبط/تولید گفتار صحنه‌به‌صحنه و تنظیم `duration` هر صحنه
+3. `moshengarfi render proj/storyboard.yaml --quality draft` برای چک سریع
+4. اصلاح متن‌ها/زمان‌ها → `--reuse-scenes` فقط صحنه‌های تغییر‌یافته را دوباره رندر می‌کند؟ خیر — صحنه‌هایی که مدت‌شان عوض نشده از کش می‌آیند؛ صحنه‌ی تغییر‌یافته را حذف دستی کنید از `output/tmp_render/` یا کل پوشه را پاک کنید و رندر کامل بگیرید.
+5. خروجی نهایی: `--quality delivery --crf 18`
+
+## ۸) خطاهای رایج
+
+| خطا | راه‌حل |
+|---|---|
+| `npm پیدا نشد` | Node.js 22+ نصب کنید یا `--engine builtin` |
+| `openai-whisper نصب نیست` | `pip install openai-whisper` (یا `pip install -e ".[asr]"`) و برای CPU: `pip install torch --index-url https://download.pytorch.org/whl/cpu` — یا `--sub-source script` |
+| `فیلتر subtitles/libass` غایب | نسخه‌ی کامل FFmpeg نصب کنید (buildهای رسمی دارند) |
+| زیرنویس با متن صحنه تداخل دارد | متن کوتاه‌تر یا `duration` بیشتر؛ فاصله‌ی زیرنویس با `MarginV` در `subs.build_ass` قابل تنظیم است |
+| رندر کند است | `--quality draft` برای پیش‌نمایش؛ `--workers 2` اگر رم کافی است |

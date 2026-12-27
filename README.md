@@ -1,0 +1,177 @@
+# موشن‌گرفی 🎬
+
+**از استوری‌بورد YAML تا ویدیوی موشن‌گرافیک عمودی 1080×1920 — با HyperFrames + FFmpeg + Whisper**
+
+موشن‌گرفی یک پایپ‌لاین متن‌باز فارسی‌محور است که به‌جای ادیتور ویدیو، یک فایل متنی می‌خواند و خروجی MP4 آماده‌ی انتشار (اینستاگرام ریلز / یوتیوب شورتس / تیک‌تاک) می‌سازد: صحنه‌های انیمیشنی با متن کینتیک، نمودار متحرک، زیرنویس فارسی حک‌شده و میکس گفتار و موسیقی.
+
+---
+
+## نقش هر ابزار
+
+| ابزار | نقش در پایپ‌لاین | لینک |
+|---|---|---|
+| **HyperFrames** (HeyGen) | تبدیل صحنه‌های کدمحور (HTML + GSAP) به ویدیوی انیمیشن 1080×1920 | [github.com/heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) |
+| **FFmpeg** | کات/اتصال صحنه‌ها، میکس گفتار و موسیقی با داکینگ، نرمال‌سازی بلندی (EBU R128)، حک زیرنویس و خروجی نهایی MP4 | [github.com/FFmpeg/FFmpeg](https://github.com/FFmpeg/FFmpeg) |
+| **OpenAI Whisper** | استخراج زمان‌بندی دقیق گفتار (کلمه‌به‌کلمه) برای زیرنویس فارسی SRT/ASS | [github.com/openai/whisper](https://github.com/openai/whisper) |
+
+## معماری
+
+```
+storyboard.yaml ──► moshengarfi (پایتون)
+     │
+     ├─► موتور صحنه‌ها (قالب‌های Jinja2، RTL، فونت Vazirmatn)
+     │        └─► HyperFrames CLI  (npx, headless Chrome)  ──► scene_XX.mp4
+     │                  (در نبود Node.js: موتور داخلی Pillow ──► scene_XX.mp4)
+     │
+     ├─► لایه‌ی صدا: گویندگان صحنه‌به‌صحنه / فایل سراسری + موسیقی
+     │
+     └─► Whisper  ──► کیوهای زیرنویس (word-level)  ──► SRT + ASS فارسی
+              │
+              ▼
+        FFmpeg (یک پاس): concat صحنه‌ها + حک زیرنویس ASS + میکس/داکینگ + loudnorm
+              ▼
+        output/app_intro.mp4  (+ فایل .srt کنار خروجی)
+```
+
+## پیش‌نیازها
+
+- Python ≥ 3.10
+- FFmpeg (با libass — نسخه‌های استاندارد لینوکس/مک/ویندوز دارند)
+- Node.js ≥ 22.19 و npm — **فقط برای موتور HyperFrames**؛ بدون Node هم می‌شود (موتور داخلی)
+- برای زیرنویس خودکار: `openai-whisper` (اختیاری؛ در نبود آن از زیرنویسِ متن استفاده می‌شود)
+
+## نصب
+
+```bash
+git clone https://github.com/sjalilvand/moshengarfi
+cd moshengarfi
+pip install -e .
+pip install -e ".[asr]"        # اگر زیرنویس خودکار Whisper می‌خواهید
+moshengarfi doctor             # بررسی آماده‌بودن همه‌چیز
+```
+
+## شروع سریع
+
+```bash
+# ۱) رندر دموی آماده (معرفی اپلیکیشن موشن‌گرفی، ۴۶ ثانیه)
+moshengarfi render demo/storyboard.yaml
+
+# ۲) ساخت پروژه‌ی خودتان
+moshengarfi init my-video
+cd my-video          # storyboard.yaml را ویرایش کنید
+moshengarfi render storyboard.yaml
+```
+
+خروجی: `output/*.mp4` با ابعاد 1080×1920، زیرنویس حک‌شده و فایل `.srt` جدا.
+
+### گزینه‌های پرکاربرد رندر
+
+```bash
+moshengarfi render demo/storyboard.yaml \
+  --engine auto            # hyperframes | builtin | auto (پیش‌فرض)
+  --quality delivery       # draft | standard | looks | delivery (کیفیت HyperFrames)
+  --sub-source auto        # whisper | script | none | auto
+  --whisper-model small    # tiny | base | small | medium | large | turbo
+  --crf 18                 # کیفیت کدگذاری نهایی
+  --keep-temp              # نگه‌داشتن صحنه‌های میانی
+```
+
+## انواع صحنه
+
+| نوع | کاربرد | فیلدهای اصلی |
+|---|---|---|
+| `title` | اسلاید عنوان با بَج و خط تأکیدی | `badge`، `title`، `subtitle` |
+| `kinetic` | متن کینتیک کلمه‌به‌کلمه | `lines`، `emphasize_last` |
+| `features` | فهرست ویژگی‌ها با کارت | `heading`، `items[title,desc]` |
+| `chart` | نمودار میله‌ای متحرک RTL با شمارنده‌ی ارقام فارسی | `heading`، `data[label,value,unit,highlight]` |
+| `outro` | پایان‌بندی با لوگو و دکمه‌ی CTA | `title`، `subtitle`، `cta`، `logo` |
+
+هر صحنه می‌تواند `voiceover` (فایل صوت) و `voiceover_text` (متن گویندگان) داشته باشد؛ مدت هر صحنه با `duration` تعیین می‌شود.
+
+## زیرنویس فارسی
+
+- **منبع زمان‌بندی**: `--sub-source whisper` روی فایل گفتار (پیشنهادی، دقیقِ کلمه‌به‌کلمه) یا `script` روی `voiceover_text` صحنه‌ها (تقریبی، بدون ASR). حالت `auto` اول Whisper را امتحان می‌کند.
+- **خروجی**: فایل `.srt` کنار ویدیو + زیرنویس `.ass` حک‌شده در ویدیو با فونت [Vazirmatn](https://github.com/rastikerdar/vazirmatn) (مجوز OFL، داخل پروژه همراه است).
+- نرمال‌سازی خودکار نویسه‌های عربی (ي→ی، ك→ک) و شکست هوشمند خطوط.
+
+فقط زیرنویس (بدون رندر ویدیو):
+
+```bash
+moshengarfi subtitles narration.wav --model small --language fa
+```
+
+## API پایتون
+
+```python
+from moshengarfi import Storyboard
+from moshengarfi.pipeline import Renderer
+from moshengarfi.subs import transcribe, cues_from_whisper, write_srt
+
+out = Renderer(
+    "demo/storyboard.yaml",
+    engine="auto",            # یا "builtin" بدون Node.js
+    whisper_model="small",
+    sub_source="auto",
+).render()
+print(out)  # مسیر MP4 نهایی
+```
+
+## دو موتور رندر
+
+- **`hyperframes`** (پیش‌فرض): هر صحنه یک صفحه‌ی HTML با تایم‌لاین GSAP است که با `hyperframes render` و headless Chrome به MP4 تبدیل می‌شود — دقیقاً همان قرارداد رسمی HyperFrames (`data-composition-id`, `data-start`, `data-duration`, `window.__timelines`). بار اول به‌طور خودکار در کش نصب می‌شود.
+- **`builtin`**: موتور جایگزین کامل با Pillow که همان استوری‌بورد را فریم‌به‌فریم می‌کشد — وقتی Node.js ندارید یا HyperFrames نصب نشد. (`--engine builtin`)
+
+## ساختار پروژه
+
+```
+moshengarfi/
+├── moshengarfi/            # پکیج پایتون
+│   ├── cli.py              # init / render / subtitles / doctor
+│   ├── pipeline.py         # هماهنگ‌کننده
+│   ├── storyboard.py       # مدل + اعتبارسنجی YAML
+│   ├── scenes.py           # تولید HTML صحنه‌ها
+│   ├── render_hyper.py     # پل HyperFrames
+│   ├── render_builtin.py   # موتور جایگزین Pillow
+│   ├── ffmpeg_ops.py       # کات/میکس/نرمال‌سازی/خروجی
+│   ├── subs.py             # Whisper + SRT/ASS فارسی
+│   └── assets/             # قالب‌ها، فونت Vazirmatn، gsap.min.js
+├── demo/                   # دموی «معرفی اپ» + ابزار ساخت دارایی‌ها
+├── tests/                  # pytest
+└── docs/                   # معماری و راهنمای کامل
+```
+
+## عیب‌یابی
+
+- `moshengarfi doctor` وضعیت همه‌ی وابستگی‌ها را نشان می‌دهد.
+- «npm پیدا نشد» → Node.js را نصب کنید یا `--engine builtin` بزنید.
+- «بسته‌ی openai-whisper نصب نیست» → `pip install openai-whisper` یا `--sub-source script`.
+- کش مدل‌های Whisper در مکان پیش‌فرض دانلود می‌شود؛ مسیر دلخواه: `--download-root`.
+
+## مجوزها
+
+- کد پروژه: MIT (فایل [LICENSE](LICENSE))
+- فونت Vazirmatn: SIL Open Font License (`moshengarfi/assets/fonts/OFL.txt`)
+- GSAP: مجوز استاندارد GreenSock (فایل وندورشده در `moshengarfi/assets/vendor/`)
+
+---
+
+## English
+
+**moshengarfi** turns a YAML storyboard into a 1080×1920 vertical motion-graphics video using **HyperFrames** (HTML/GSAP scenes rendered by headless Chrome), **FFmpeg** (concat, audio mixing with ducking, EBU R128 loudness normalization, subtitle burn-in) and **OpenAI Whisper** (word-level speech timing for Persian subtitles).
+
+```bash
+pip install -e ".[asr]"
+moshengarfi doctor
+moshengarfi render demo/storyboard.yaml     # 46s app-introduction demo
+moshengarfi init my-video && cd my-video    # edit storyboard.yaml, then:
+moshengarfi render storyboard.yaml
+```
+
+Scene types: `title`, `kinetic`, `features`, `chart`, `outro` — all RTL-ready with the bundled Vazirmatn font. If Node.js is unavailable, `--engine builtin` renders the same storyboard with a pure-Python (Pillow) engine. Subtitles come from Whisper word timestamps (SRT sidecar + burned-in ASS); a script-based approximate timing mode works without ASR. Python API:
+
+```python
+from moshengarfi.pipeline import Renderer
+Renderer("demo/storyboard.yaml", engine="auto").render()
+```
+
+See `docs/usage.md` for the full YAML/CLI reference and `docs/architecture.md` for the pipeline internals. License: MIT (code), SIL OFL (Vazirmatn font).
