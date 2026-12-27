@@ -106,3 +106,39 @@ def test_voiceover_file_must_exist(tmp_path):
     )
     sb = Storyboard.load(sb_file)  # voiceover خالی → نادیده گرفته می‌شود
     assert sb.scenes[0].voiceover_audio is None
+
+
+def test_html_scene_loads(tmp_path):
+    (tmp_path / "page.html").write_text("<p>سلام</p>", encoding="utf-8")
+    sb_file = tmp_path / "sb.yaml"
+    sb_file.write_text(
+        "version: 1\nscenes:\n  - { type: html, duration: 6, html_file: page.html }\n",
+        encoding="utf-8",
+    )
+    sb = Storyboard.load(sb_file)
+    assert sb.scenes[0].type == "html"
+    assert sb.scenes[0].html_file == tmp_path / "page.html"
+    assert sb.scenes[0].auto_motion is True  # پیش‌فرض: روشن
+
+
+def test_html_scene_missing_file(tmp_path):
+    sb_file = tmp_path / "sb.yaml"
+    sb_file.write_text(
+        "version: 1\nscenes:\n  - { type: html, duration: 6, html_file: nope.html }\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(StoryboardError) as e:
+        Storyboard.load(sb_file)
+    assert "HTML" in str(e.value)
+
+
+def test_html_scene_auto_motion_off(tmp_path):
+    (tmp_path / "p.html").write_text("<p>سلام</p>", encoding="utf-8")
+    sb_file = tmp_path / "sb.yaml"
+    sb_file.write_text(
+        "version: 1\nscenes:\n"
+        "  - { type: html, duration: 6, html_file: p.html, auto_motion: false }\n",
+        encoding="utf-8",
+    )
+    sb = Storyboard.load(sb_file)
+    assert sb.scenes[0].auto_motion is False

@@ -32,6 +32,7 @@ _REQUIRED_FIELDS: dict[str, tuple[str, ...]] = {
     "features": ("heading", "items"),
     "chart": ("heading", "data"),
     "outro": ("title",),
+    "html": ("html_file",),
 }
 
 _VALID_FPS = (12, 15, 24, 25, 30, 50, 60)
@@ -116,6 +117,17 @@ class Scene:
     @property
     def emphasize_last(self) -> bool:
         return bool(self.raw.get("emphasize_last", True))
+
+    @property
+    def html_file(self) -> Path | None:
+        """فایل HTML سفارشی این صحنه (فقط برای نوع html)."""
+        v = self.raw.get("_html_file")
+        return Path(v) if v else None
+
+    @property
+    def auto_motion(self) -> bool:
+        """موشن ورود خودکار بلاک‌های اصلی صفحه (پیش‌فرض: روشن)."""
+        return bool(self.raw.get("auto_motion", True))
 
 
 @dataclass
@@ -217,7 +229,15 @@ class Storyboard:
                 _require(all(isinstance(d, dict) and "label" in d and "value" in d for d in raw["data"]),
                          f"صحنه #{i}: هر داده نمودار باید نگاشت با «label» و «value» باشد.")
 
+            hf_path: Path | None = None
+            if stype == "html":
+                hf_path = _resolve(base, raw["html_file"])
+                _require(hf_path is not None and hf_path.is_file(),
+                         f"صحنه #{i}: فایل HTML سفارشی پیدا نشد: {hf_path}")
+
             sc = Scene(index=i, type=stype, duration=dur, raw=dict(raw))
+            if hf_path is not None:
+                sc.raw["_html_file"] = str(hf_path)
             vo = _resolve(base, raw.get("voiceover"))
             if vo is not None:
                 _require(vo.is_file(), f"صحنه #{i}: فایل گویندگان پیدا نشد: {vo}")

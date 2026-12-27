@@ -86,8 +86,22 @@ moshengarfi render demo/storyboard.yaml \
 | `features` | فهرست ویژگی‌ها با کارت | `heading`، `items[title,desc]` |
 | `chart` | نمودار میله‌ای متحرک RTL با شمارنده‌ی ارقام فارسی | `heading`، `data[label,value,unit,highlight]` |
 | `outro` | پایان‌بندی با لوگو و دکمه‌ی CTA | `title`، `subtitle`، `cta`، `logo` |
+| `html` | صحنه‌ی سفارشی از فایل HTML خودتان (فقط موتور HyperFrames) | `html_file`، `auto_motion` |
 
 هر صحنه می‌تواند `voiceover` (فایل صوت) و `voiceover_text` (متن گویندگان) داشته باشد؛ مدت هر صحنه با `duration` تعیین می‌شود.
+
+### صحنه‌ی HTML سفارشی
+
+با نوع `html` می‌توانید طراحی خودتان را به‌عنوان یک صحنه بدهید:
+
+```yaml
+- type: html
+  duration: 10
+  html_file: my-design.html   # مسیر نسبت به فایل YAML
+  auto_motion: true           # ورود پله‌ای خودکار بلاک‌های اصلی با GSAP
+```
+
+برنامه فایل شما را داخل scaffold استاندارد می‌گذارد: بوم ۱۰۸۰×۱۹۲۰، فونت Vazirmatn، متغیرهای تم (`--bg`، `--accent` و…) و تایم‌لاین GSAP با قرارداد رسمی HyperFrames (`data-composition-id`, `window.__timelines`). اسکریپت‌ها و استایل‌های شما حفظ می‌شوند و با `auto_motion` بلاک‌های اصلی صفحه پله‌ای وارد صحنه می‌شوند. صفحه را برای ابعاد بوم طراحی کنید؛ چون رندر فریم‌به‌فریم و deterministic است، برای انیمیشن از GSAP یا همین `auto_motion` استفاده کنید (انیمیشن‌های CSS تضمینی اجرا نمی‌شوند). نمونه‌ی کامل در `demo/custom/`.
 
 ## زیرنویس فارسی
 
@@ -168,7 +182,7 @@ moshengarfi init my-video && cd my-video    # edit storyboard.yaml, then:
 moshengarfi render storyboard.yaml
 ```
 
-Scene types: `title`, `kinetic`, `features`, `chart`, `outro` — all RTL-ready with the bundled Vazirmatn font. If Node.js is unavailable, `--engine builtin` renders the same storyboard with a pure-Python (Pillow) engine. Subtitles come from Whisper word timestamps (SRT sidecar + burned-in ASS); a script-based approximate timing mode works without ASR. Python API:
+Scene types: `title`, `kinetic`, `features`, `chart`, `outro`, plus custom `html` scenes built from your own HTML file (`html_file` + optional `auto_motion` entrance animation via GSAP; HyperFrames engine only) — all RTL-ready with the bundled Vazirmatn font. If Node.js is unavailable, `--engine builtin` renders the same storyboard with a pure-Python (Pillow) engine. Subtitles come from Whisper word timestamps (SRT sidecar + burned-in ASS); a script-based approximate timing mode works without ASR. Python API:
 
 ```python
 from moshengarfi.pipeline import Renderer

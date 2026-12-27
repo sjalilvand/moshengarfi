@@ -152,6 +152,12 @@ class Renderer:
         htmls = build_all(sb)
 
         engine = self._resolve_engine()
+        if engine == "builtin" and any(sc.type == "html" for sc in sb.scenes):
+            raise RuntimeError(
+                "صحنه‌های نوع «html» فقط با موتور HyperFrames رندر می‌شوند. "
+                "Node.js نسخه ۲۲ به بالا را نصب کنید (یا MOSHENGARFI_HF_BIN را تنظیم کنید) "
+                "تا موتور خودکار فعال شود؛ --engine builtin برای صحنه‌ی HTML سفارشی کار نمی‌کند."
+            )
         scene_files: list[Path] = []
         for sc, html in zip(sb.scenes, htmls):
             target = work_dir / f"scene_{sc.index:02d}.mp4"

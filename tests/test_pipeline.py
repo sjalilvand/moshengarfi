@@ -53,6 +53,19 @@ def test_no_subs_mode(tmp_path):
     assert not out.with_suffix(".srt").exists()
 
 
+def test_html_scene_requires_hyperframes(tmp_path):
+    (tmp_path / "p.html").write_text("<p>سلام</p>", encoding="utf-8")
+    sb_file = tmp_path / "storyboard.yaml"
+    sb_file.write_text(
+        "version: 1\nscenes:\n  - { type: html, duration: 2, html_file: p.html }\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(RuntimeError) as e:
+        Renderer(sb_file, engine="builtin", sub_source="none",
+                 echo=lambda *_: None).render()
+    assert "HyperFrames" in str(e.value)
+
+
 def test_init_cli(tmp_path):
     from click.testing import CliRunner
     from moshengarfi.cli import main

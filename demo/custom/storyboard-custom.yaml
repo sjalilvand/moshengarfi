@@ -1,0 +1,34 @@
+# نمونه‌ی «صحنه‌ی HTML سفارشی»: یک فایل HTML خودتان + قالب‌های آماده‌ی برنامه
+# رندر:  python -m moshengarfi render demo/custom/storyboard-custom.yaml
+# توجه: صحنه‌ی نوع html فقط با موتور HyperFrames رندر می‌شود (نیاز به Node.js 22+).
+version: 1
+
+meta:
+  title: نمونه صحنه HTML سفارشی
+  output: output/custom_demo.mp4
+  width: 1080
+  height: 1920
+  fps: 30
+  theme:
+    bg: "#0B1220"
+    text: "#F8FAFC"
+    accent: "#2DD4BF"
+    muted: "#94A3B8"
+    card: "#131C2E"
+    accent_soft: "#12312F"
+
+scenes:
+  # صحنه‌ی سفارشی: طراحی استاتیک شما + موشن ورود خودکار (auto_motion) با GSAP
+  - type: html
+    duration: 10.0
+    html_file: my-design.html      # مسیر نسبت به همین فایل YAML
+    auto_motion: true              # بلاک‌های اصلی صفحه پله‌ای وارد می‌شوند
+    voiceover_text: طراحی اختصاصی خودتان را به برنامه بسپارید؛ از یک فایل HTML تا ویدیوی عمودی آماده‌ی انتشار.
+
+  # قالب آماده‌ی برنامه — می‌تواند کنار صحنه‌ی سفارشی بیاید
+  - type: outro
+    duration: 6.0
+    title: همین حالا شروع کن
+    subtitle: فایل HTML خودت را بده؛ بقیه‌اش با موشن‌گرفی
+    cta: github.com/sjalilvand/moshengarfi
+    voiceover_text: همین حالا فایل HTML خودتان را امتحان کنید.

@@ -16,7 +16,7 @@ DEFAULT_HEIGHT = 1920
 DEFAULT_FPS = 30
 
 # انواع صحنه‌ی پشتیبانی‌شده
-SCENE_TYPES = ("title", "kinetic", "features", "chart", "outro")
+SCENE_TYPES = ("title", "kinetic", "features", "chart", "outro", "html")
 
 # تم پیش‌فرض «مینیمال تخت»: پس‌زمینه سرمه‌ای تیره، تأکید فیروزه‌ای
 DEFAULT_THEME = {

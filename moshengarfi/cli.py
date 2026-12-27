@@ -67,6 +67,12 @@ scenes:
       - {{ label: روش قبلی, value: 48, unit: ساعت }}
       - {{ label: روش جدید, value: 15, unit: دقیقه, highlight: true }}
 
+  # صحنه‌ی HTML سفارشی — طراحی خودتان را بدهید (فقط با موتور HyperFrames):
+  # - type: html
+  #   duration: 8.0
+  #   html_file: my-design.html     # مسیر نسبت به همین فایل YAML
+  #   auto_motion: true             # ورود پله‌ای خودکار بلاک‌ها با GSAP
+
   - type: outro
     duration: 4.5
     title: همین حالا شروع کن

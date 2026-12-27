@@ -6,6 +6,8 @@
 from __future__ import annotations
 
 import json
+import re
+from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 
@@ -96,6 +98,8 @@ def _scene_context(sb: Storyboard, scene: Scene) -> dict:
 
 def build_scene_html(sb: Storyboard, scene: Scene) -> str:
     """HTML کامل یک صحنه را می‌سازد."""
+    if scene.type == "html":
+        return build_html_scene(sb, scene)
     tpl = _env().get_template(f"{scene.type}.html.j2")
     return tpl.render(**_scene_context(sb, scene))
 
@@ -103,3 +107,109 @@ def build_scene_html(sb: Storyboard, scene: Scene) -> str:
 def build_all(sb: Storyboard) -> list[str]:
     """HTML همه‌ی صحنه‌ها، به ترتیب استوری‌بورد."""
     return [build_scene_html(sb, sc) for sc in sb.scenes]
+
+
+# ---------------- صحنه‌ی HTML سفارشی (type: html) ----------------
+
+_RE_BODY = re.compile(r"<body[^>]*>(.*)</body\s*>", re.S | re.I)
+_RE_HEAD = re.compile(r"<head[^>]*>(.*?)</head\s*>", re.S | re.I)
+_RE_SCRIPT = re.compile(r"<script\b[^>]*>.*?</script\s*>", re.S | re.I)
+_RE_STYLE = re.compile(r"<style\b[^>]*>.*?</style\s*>", re.S | re.I)
+_RE_LINK = re.compile(r"<link\b[^>]*>", re.I)
+
+_VAZIR_WEIGHTS = (("Regular", 400), ("Medium", 500), ("Bold", 700), ("ExtraBold", 800))
+
+_FONT_TPL = ("@font-face{{font-family:'Vazirmatn';"
+             "src:url('fonts/Vazirmatn-{name}.ttf') format('truetype');"
+             "font-weight:{weight};font-style:normal;}}")
+
+
+def _vazir_font_faces() -> str:
+    return "".join(_FONT_TPL.format(name=n, weight=w) for n, w in _VAZIR_WEIGHTS)
+
+
+def _extract_page(src: str) -> tuple[str, str]:
+    """تفکیک صفحه‌ی کاربر: (بدنه + اسکریپت‌ها به ترتیب، استایل‌های head).
+
+    اگر فایل سند کامل باشد، استایل و لینک‌های head استخراج و محتوای body جدا
+    می‌شود؛ اسکریپت‌های بدنه به ترتیبِ اصلی، بعد از محتوا دوباره گذاشته می‌شوند
+    تا ترتیب اجرایشان حفظ شود. اگر فایل fragment باشد (بدون <body>)، کل متن
+    محتوا است و استایلِ سر خالی برمی‌گردد.
+    """
+    head_html = ""
+    body_m = _RE_BODY.search(src)
+    content = body_m.group(1) if body_m else src
+    if body_m:
+        head_m = _RE_HEAD.search(src)
+        if head_m:
+            head_src = head_m.group(1)
+            styles = "\n".join(_RE_STYLE.findall(head_src))
+            links = "\n".join(t for t in _RE_LINK.findall(head_src)
+                              if "stylesheet" in t.lower())
+            head_html = (styles + "\n" + links).strip("\n")
+    scripts = _RE_SCRIPT.findall(content)
+    content = _RE_SCRIPT.sub("", content)
+    for s in scripts:
+        content += "\n" + s
+    return content, head_html
+
+
+def build_html_scene(sb: Storyboard, scene: Scene) -> str:
+    """HTML کامل صحنه‌ی سفارشی: scaffold استاندارد + محتوای فایل کاربر.
+
+    قرارداد همان بقیه‌ی صحنه‌هاست: عنصر ریشه با data-composition-id و
+    تایم‌لاین GSAP ثبت‌شده در ``window.__timelines``. رندر HyperFrames
+    فریم‌به‌فریم و deterministic است، بنابراین «موشن خودکار» هم با GSAP
+    اضافه می‌شود (انیمیشن‌های CSS تضمینی اجرا نمی‌شوند). قاب‌بندی ریشه با
+    ``display:contents`` است تا چیدمان صفحه‌ی کاربر دست‌نخورده بماند.
+    """
+    assert scene.html_file is not None
+    src = scene.html_file.read_text(encoding="utf-8")
+    content, head_html = _extract_page(src)
+    w, h, dur = sb.width, sb.height, scene.duration
+    cid = f"scene_{scene.index:02d}"
+    t = sb.theme
+
+    base_css = (
+        _vazir_font_faces()
+        + ":root{--bg:" + t["bg"] + ";--ink:" + t["text"] + ";--accent:" + t["accent"]
+        + ";--muted:" + t["muted"] + ";--card:" + t["card"]
+        + ";--accent-soft:" + t["accent_soft"] + ";}"
+        + "*{margin:0;padding:0;box-sizing:border-box;}"
+        + f"html,body{{width:{w}px;height:{h}px;overflow:hidden;background:var(--bg);}}"
+        + "html{font-family:'Vazirmatn',sans-serif;}"
+        + "#root{display:contents;}"
+    )
+
+    motion_js = ""
+    if scene.auto_motion:
+        motion_js = (
+            "/* حرکت ورود خودکار بلاک‌های اصلی صفحه */\n"
+            "var _blocks = gsap.utils.toArray('#root > *');\n"
+            "if (_blocks.length) {\n"
+            "  tl.from(_blocks, { opacity: 0, y: 70, duration: 0.9, stagger: 0.28,\n"
+            "    ease: 'power2.out', clearProps: 'all' }, 0.15);\n"
+            "}\n"
+        )
+
+    head_extra = head_html + "\n" if head_html else ""
+    return (
+        '<!doctype html>\n<html lang="fa" dir="rtl">\n<head>\n'
+        '<meta charset="UTF-8"/>\n'
+        f'<meta name="viewport" content="width={w}, height={h}"/>\n'
+        '<script src="gsap.min.js"></script>\n'
+        "<style>\n" + base_css + "\n</style>\n"
+        + head_extra
+        + "</head>\n<body>\n"
+        + f'<div id="root" data-composition-id="{cid}" data-start="0" data-duration="{dur}"'
+          f' data-width="{w}" data-height="{h}">\n'
+        + content + "\n</div>\n"
+        + "<script>\n"
+        + "window.__timelines = window.__timelines || {};\n"
+        + "const tl = gsap.timeline({ paused: true });\n"
+        + f"tl.to('#root', {{ duration: {dur}, ease: 'none' }}, 0);\n"
+        + motion_js
+        + f'window.__timelines["{cid}"] = tl;\n'
+        + "tl.seek(0);\n"
+        + "</script>\n</body>\n</html>\n"
+    )
