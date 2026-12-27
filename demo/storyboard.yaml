@@ -1,0 +1,73 @@
+# دموی «معرفی اپلیکیشن موشن‌گرفی» — 1080×1920 (عمودی؛ ریلز/شورتس)
+# گویندگانِ آزمایشی با espeak-ng تولید شده‌اند؛ برای کیفیت واقعی، فایل‌های
+# assets/voiceover/vo_0X.wav را با صدای دلخواه خودتان جایگزین کنید
+# (ساختار و زمان‌بندی بدون تغییر کار می‌کند).
+version: 1
+
+meta:
+  title: معرفی اپلیکیشن موشن‌گرفی
+  output: output/app_intro.mp4
+  width: 1080
+  height: 1920
+  fps: 30
+  theme:
+    bg: "#0B1220"        # سرمه‌ای تیره
+    text: "#F8FAFC"
+    accent: "#2DD4BF"    # فیروزه‌ای
+    muted: "#94A3B8"
+    card: "#131C2E"
+    accent_soft: "#12312F"
+
+audio:
+  music: assets/music/theme.m4a
+  music_volume: 0.22
+  ducking: true                       # موسیقی زیر گفتار کم می‌شود
+  loudnorm: { i: -16.0, tp: -1.5, lra: 11.0 }
+
+scenes:
+  - type: title
+    duration: 8.0
+    badge: معرفی اپلیکیشن
+    title: موشن‌گرفی
+    subtitle: از ایده تا ویدیوی عمودی، بدون ادیتور
+    voiceover: assets/voiceover/vo_01.wav
+    voiceover_text: سلام! با موشن‌گرفی آشنا شوید؛ راهی ساده برای ساخت ویدیوهای عمودی.
+
+  - type: kinetic
+    duration: 9.5
+    lines:
+      - فقط یک فایل متنی…
+      - چند خط استوری‌بورد…
+      - ویدیوی آماده‌ی انتشار!
+    voiceover: assets/voiceover/vo_02.wav
+    voiceover_text: فقط یک فایل متنی می‌نویسید؛ چند خط استوری‌بورد کافی است تا ویدیوی شما ساخته شود.
+
+  - type: features
+    duration: 12.0
+    heading: چرا موشن‌گرفی؟
+    items:
+      - title: صحنه‌های کدمحور
+        desc: رندر HTML و انیمیشن با HyperFrames
+      - title: زیرنویس خودکار
+        desc: زمان‌بندی دقیق گفتار با Whisper
+      - title: میکس حرفه‌ای صدا
+        desc: کات، داکینگ و نرمال‌سازی با FFmpeg
+    voiceover: assets/voiceover/vo_03.wav
+    voiceover_text: موشن‌گرفی با هایپرفریمز صحنه‌ها را رندر می‌کند، با ویسپر زیرنویس فارسی می‌سازد و با اف‌اف‌مپگ صدا را میکس می‌کند.
+
+  - type: chart
+    duration: 8.5
+    heading: سرعت زیرنویس‌گذاری
+    data:
+      - { label: زیرنویس دستی, value: 45, unit: دقیقه }
+      - { label: با موشن‌گرفی, value: 2, unit: دقیقه, highlight: true }
+    voiceover: assets/voiceover/vo_04.wav
+    voiceover_text: زیرنویس‌گذاری دستی چهل‌وپنج دقیقه طول می‌کشید؛ حالا در دو دقیقه آماده است.
+
+  - type: outro
+    duration: 8.0
+    title: همین حالا شروع کن
+    subtitle: متن بنویس؛ بقیه‌اش با ما
+    cta: github.com/sjalilvand/moshengarfi
+    voiceover: assets/voiceover/vo_05.wav
+    voiceover_text: همین حالا موشن‌گرفی را امتحان کنید؛ متن بنویسید تا ویدیو ساخته شود.
